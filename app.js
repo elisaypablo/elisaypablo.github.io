@@ -513,6 +513,7 @@
       <p>${esc(capitalise(U.longDate(W.date)))}<br>${esc(W.town)} · ${esc(W.region)}</p>
       <p>${external(U.whatsappLink(W.contact.whatsapp, `¡Hola, ${nameA} y ${nameB}! Tengo una duda sobre la boda: `), "¿Dudas? Escribidnos por WhatsApp", "btn btn-night")}</p>
       <p class="note">${esc(W.credits)}</p>
+      `;
   }
 
   function render() {
