@@ -1,0 +1,2481 @@
+/* Prototype B · Relato: the wedding day from the afternoon to the night, in the couple's moodboard.
+   Countryside and cotton paper: powder blue, sage, wheat and terracotta, ink botanicals, candles. */
+
+:root {
+  /* The moodboard's palette, and darker shades of it for text and buttons (WCAG AA on cream). */
+  --powder: #B9CDE0;
+  --sage: #758675;
+  --sage-light: #A7BCA6;
+  --sage-deep: #4D6150; /* links, selected states: 6:1 on cream */
+  --sage-mist: #EEF2EC;
+  --wheat: #CFB480;
+  --wheat-soft: #EFE4CB;
+  --wheat-ink: #75602B; /* small capitals and details: 5.5:1 on cream */
+  --terracotta: #B07F58;
+  --terracotta-ink: #8E5634; /* primary buttons, white text 6:1 */
+  --primary: var(--terracotta-ink);
+  --primary-deep: #7A4A2C;
+  --wood: #8A6A48;
+
+  --cream: #F7F3EA; /* cotton paper */
+  --card: #FCFAF4;
+  --ink: #2B3A2E; /* deep sage ink: 10.9:1 on cream */
+  --ink-2: #4E5C50;
+  --ink-names: #34483A;
+  --rule: #DCD3BF;
+  --field: #7D7865; /* input borders: 4.4:1 on white */
+  --error: #9A3324;
+  --night: #1F2B23; /* a dark olive grove, not navy */
+  --night-ink: #F3EEE2;
+  --night-ink-2: #C7D2C6;
+  --night-link: #CFE0C9;
+  --focus: var(--terracotta-ink);
+
+  /* Deckle-edged cotton paper, drawn once and stretched as a border image (see .paper below). */
+  --deckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M2.0 1.5L4.0 2.0L6.0 1.7L8.0 1.2L10.0 1.8L12.0 1.9L14.0 1.2L16.0 1.4L18.0 1.9L20.0 1.9L22.0 1.0L24.0 1.4L26.0 1.7L28.0 1.7L30.0 1.3L32.0 1.4L34.0 2.1L36.0 1.6L38.0 1.4L40.0 1.9L42.0 1.6L44.0 1.0L46.0 1.5L48.0 1.7L50.0 1.4L52.0 1.1L54.0 1.4L56.0 1.9L58.0 1.4L60.0 1.5L62.2 2.0L62.1 4.0L62.7 6.0L62.5 8.0L62.1 10.0L62.5 12.0L62.5 14.0L62.1 16.0L61.9 18.0L62.4 20.0L62.8 22.0L62.4 24.0L62.3 26.0L62.9 28.0L62.5 30.0L62.2 32.0L62.1 34.0L62.8 36.0L62.2 38.0L61.9 40.0L62.8 42.0L62.9 44.0L62.1 46.0L62.1 48.0L62.4 50.0L62.7 52.0L62.4 54.0L62.2 56.0L62.6 58.0L62.6 60.0L62.0 62.3L60.0 62.5L58.0 62.5L56.0 62.2L54.0 62.3L52.0 62.7L50.0 62.9L48.0 62.4L46.0 62.1L44.0 62.9L42.0 62.5L40.0 62.1L38.0 62.6L36.0 62.6L34.0 62.6L32.0 62.0L30.0 62.8L28.0 62.8L26.0 62.4L24.0 62.3L22.0 62.4L20.0 62.4L18.0 62.2L16.0 62.1L14.0 62.9L12.0 62.5L10.0 61.9L8.0 62.4L6.0 63.0L4.0 62.0L1.7 62.0L1.2 60.0L1.5 58.0L1.8 56.0L1.6 54.0L1.0 52.0L1.3 50.0L2.0 48.0L1.4 46.0L1.3 44.0L1.6 42.0L1.9 40.0L1.6 38.0L1.3 36.0L1.9 34.0L2.0 32.0L1.1 30.0L1.3 28.0L2.1 26.0L1.8 24.0L1.1 22.0L1.5 20.0L2.0 18.0L1.7 16.0L1.1 14.0L2.1 12.0L2.0 10.0L1.3 8.0L1.4 6.0L1.7 4.0Z' fill='%23FCFAF4' stroke='%23DCD3BF' stroke-width='.5'/%3E%3C/svg%3E");
+
+  /* The light of the page, set by data-mood on <html> as the guest scrolls (app.js, mood()). */
+  --bg: var(--cream);
+  --bar-ink: var(--ink);
+  --bar-rule: rgba(43, 58, 46, 0.12);
+
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  /* Literata: a book face with a plain zero (the account number and phone are read by eye). */
+  --body: "Literata", Georgia, "Times New Roman", serif;
+  --script: "Pinyon Script", "Snell Roundhand", "Apple Chancery", cursive;
+
+  --col: 42rem;
+  --wide: 70rem;
+  --bar: 3.5rem;
+}
+
+html[data-mood="dorada"] {
+  --bg: #F3EAD6;
+}
+
+html[data-mood="anochecer"] {
+  --bg: #ECF0EA;
+}
+
+html[data-mood="noche"] {
+  --bg: var(--night);
+  --bar-ink: var(--night-ink);
+  --bar-rule: rgba(243, 238, 226, 0.16);
+}
+
+html[data-mood="noche"] .bar {
+  --focus: var(--wheat);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Elements below set their own display; this keeps the hidden attribute working on them. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--bar);
+}
+
+html.still {
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--bg);
+  /* Faint grain, like a lime-washed wall. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .15 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  font-family: var(--body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  transition: background-color 0.9s ease;
+}
+
+.has-envelope,
+.has-envelope body {
+  overflow: hidden;
+}
+
+a {
+  color: var(--sage-deep);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+h1:focus,
+h2:focus,
+.already:focus {
+  outline: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+.center {
+  text-align: center;
+}
+
+.note {
+  font-size: 1.0625rem;
+  color: var(--ink-2);
+}
+
+.tbc {
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.noscript {
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.kicker {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wheat-ink);
+}
+
+/* ---------- buttons and links ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.5rem;
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+  background: var(--primary);
+  color: #FFFFFF;
+  font: 700 1.0625rem/1.25 var(--body);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--primary-deep);
+  background: var(--primary-deep);
+  color: #FFFFFF;
+}
+
+.btn.small {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.2rem;
+}
+
+.btn:disabled {
+  border-color: #D9D2C4;
+  background: #D9D2C4;
+  color: #4A4F57;
+  cursor: default;
+}
+
+.btn-night,
+.night .btn-night {
+  border-color: var(--wheat);
+  background: var(--wheat);
+  color: var(--night);
+}
+
+.btn-night:hover:not(:disabled),
+.night .btn-night:hover {
+  border-color: #DDC79A;
+  background: #DDC79A;
+  color: var(--night);
+}
+
+/* Text buttons ("Lo compro yo", "Cancelar"…) still get a finger-sized target. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--sage-deep);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* ---------- the envelope: sage green, a gold wax seal, a cotton card inside ---------- */
+
+.envelope {
+  display: none;
+}
+
+.has-envelope .envelope {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem;
+  overflow: auto;
+  background: radial-gradient(ellipse at 50% 35%, #FBF8F1 0%, #F1ECDF 65%, #E6E0CF 100%);
+  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+
+.envelope:focus {
+  outline: none;
+}
+
+.envelope.is-out {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.envelope-scene {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  width: min(100%, 23rem);
+  text-align: center;
+}
+
+.envelope-to {
+  margin: 0 0 3.5rem;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-style: italic;
+  color: var(--ink);
+}
+
+.envelope-body {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  perspective: 900px;
+}
+
+@supports not (aspect-ratio: 1) {
+  .envelope-body {
+    height: 15rem;
+  }
+}
+
+.envelope-back,
+.envelope-pocket,
+.envelope-flap,
+.envelope-letter {
+  position: absolute;
+}
+
+.envelope-back {
+  inset: 0;
+  border-radius: 4px;
+  background: #66775F;
+  box-shadow: 0 1.5rem 3rem rgba(43, 58, 46, 0.28);
+}
+
+.envelope-letter {
+  z-index: 1;
+  inset: 6% 5% 4%;
+  display: grid;
+  place-content: start center;
+  justify-items: center;
+  gap: 0.1rem;
+  padding-top: 0.6rem;
+  transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.3, 1) 0.35s;
+}
+
+.envelope-names {
+  font-family: var(--script);
+  font-size: 2.1rem;
+  line-height: 1.1;
+  color: var(--ink-names);
+}
+
+.envelope-date {
+  font-family: var(--serif);
+  font-size: 1rem;
+  letter-spacing: 0.18em;
+  color: var(--ink-2);
+}
+
+.envelope-sprig {
+  width: 5.5rem;
+  height: auto;
+  margin-top: 0.2rem;
+  color: var(--sage);
+}
+
+/* Cotton-paper texture on the sage card stock: two soft side flaps over the bottom one. */
+.envelope-pocket {
+  z-index: 2;
+  inset: 0;
+  border-radius: 4px;
+  background:
+    linear-gradient(to top right, #8A9B87 49.6%, transparent 50%) left bottom / 51% 100% no-repeat,
+    linear-gradient(to top left, #8A9B87 49.6%, transparent 50%) right bottom / 51% 100% no-repeat,
+    #7B8C78;
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+
+.envelope-flap {
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  background: linear-gradient(to bottom, #829380, #6F806C);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 0.6s ease, z-index 0s linear 0.3s;
+}
+
+.is-open .envelope-flap {
+  z-index: 0;
+  transform: rotateX(180deg);
+}
+
+.is-open .envelope-letter {
+  transform: translateY(-50%);
+}
+
+/* Once the seal breaks, the words step aside for the flap and the letter. */
+.envelope-to,
+.envelope-hint {
+  transition: opacity 0.3s ease;
+}
+
+.is-breaking .envelope-to,
+.is-breaking .envelope-hint {
+  opacity: 0;
+}
+
+.is-out .envelope-scene {
+  transform: scale(1.04);
+  transition: transform 0.6s ease;
+}
+
+/* The gold wax seal sits on the tip of the flap and breaks in two. */
+.seal {
+  position: absolute;
+  z-index: 4;
+  top: 60%;
+  left: 50%;
+  width: 5.25rem;
+  height: 5.25rem;
+  margin: -2.625rem 0 0 -2.625rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  animation: seal-breathe 2.6s ease-in-out infinite;
+}
+
+.seal:focus-visible {
+  outline-offset: 5px;
+}
+
+.is-breaking .seal {
+  animation: none;
+}
+
+/* Each half is a little larger than the seal, so the clip does not cut the seal's shadow square. */
+.seal-half {
+  position: absolute;
+  inset: -0.6rem;
+  transition: transform 0.55s cubic-bezier(0.3, 0.6, 0.3, 1), opacity 0.4s ease 0.2s;
+}
+
+.seal-left {
+  clip-path: polygon(0 0, 54% 0, 46% 30%, 57% 55%, 44% 78%, 52% 100%, 0 100%);
+}
+
+.seal-right {
+  clip-path: polygon(54% 0, 100% 0, 100% 100%, 52% 100%, 44% 78%, 57% 55%, 46% 30%);
+}
+
+.seal-face {
+  position: absolute;
+  inset: 0.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%;
+  background: radial-gradient(circle at 35% 30%, #F0DA9C 0%, #CFA954 45%, #9C7A31 100%);
+  box-shadow:
+    inset 0 0 0 5px rgba(122, 90, 30, 0.45),
+    inset 0 0 0 7px rgba(255, 240, 200, 0.35),
+    0 4px 10px rgba(60, 45, 15, 0.35);
+  color: #6E5220;
+  font-family: var(--script);
+  font-size: 2.1rem;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 244, 210, 0.75), 0 -1px 0 rgba(90, 65, 20, 0.35);
+}
+
+.is-breaking .seal-left {
+  opacity: 0;
+  transform: translate(-1.5rem, 0.8rem) rotate(-24deg);
+}
+
+.is-breaking .seal-right {
+  opacity: 0;
+  transform: translate(1.5rem, 1rem) rotate(20deg);
+}
+
+@keyframes seal-breathe {
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.envelope-hint {
+  margin: 1.5rem 0 0;
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+.envelope-skip {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  background: none;
+  color: var(--sage-deep);
+  font: 700 1.0625rem var(--body);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* ---------- prototype bar and sticky nav ---------- */
+
+.proto-bar {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--card);
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--bar);
+  padding: 0.35rem 1rem;
+  border-bottom: 1px solid var(--bar-rule);
+  background-color: var(--bg);
+  color: var(--bar-ink);
+}
+
+.bar-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  color: inherit;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.bar-mark:hover {
+  color: inherit;
+}
+
+.bar-here {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  font-style: italic;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bar-menu {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: 700 1.0625rem var(--body);
+  cursor: pointer;
+}
+
+.bar-links {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar.is-open .bar-links {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: block;
+  padding: 0.25rem 0 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--card);
+  box-shadow: 0 1rem 2rem rgba(43, 58, 46, 0.18);
+}
+
+.bar-links a {
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0 1.25rem;
+  color: var(--ink);
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+
+.bar-links a:hover {
+  background: var(--wheat-soft);
+  color: var(--ink);
+}
+
+.bar-links a[aria-current] {
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 var(--terracotta-ink);
+}
+
+@media (min-width: 64rem) {
+  .bar {
+    padding: 0.35rem max(1.5rem, (100% - var(--wide)) / 2);
+  }
+
+  .bar-menu {
+    display: none;
+  }
+
+  .bar-here {
+    display: none;
+  }
+
+  .bar-links,
+  .bar.is-open .bar-links {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 1.25rem;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .bar-links a {
+    min-height: 2.75rem;
+    padding: 0;
+    color: inherit;
+    font-size: 1.0625rem;
+  }
+
+  .bar-links a:hover {
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .bar-links a[aria-current] {
+    box-shadow: inset 0 -3px 0 var(--terracotta-ink);
+  }
+}
+
+/* ---------- hero: the names in an olive wreath, over a watercolour countryside ---------- */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* A first screen that ends with the field, prototype bar included (about 2.5rem). */
+  min-height: calc(100vh - var(--bar) - 2.5rem);
+  min-height: calc(100svh - var(--bar) - 2.5rem);
+  overflow: hidden;
+  background: linear-gradient(to bottom, #C9D9E7 0%, #DCE6EC 35%, #EEF0E8 62%, #F3EEDF 100%);
+  text-align: center;
+}
+
+.hero-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem 1.25rem;
+}
+
+/* The letterpress invitation: a cotton card, ink pressed into it. */
+.invite {
+  width: min(100%, 22rem);
+  padding: 1.1rem 0.75rem 0.9rem;
+}
+
+.invite .kicker {
+  margin-bottom: 0;
+}
+
+.wreath-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 18rem);
+  margin: 0 auto;
+  aspect-ratio: 320 / 270;
+}
+
+.wreath {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--sage);
+}
+
+.wreath .fill {
+  fill: currentColor;
+  fill-opacity: 0.4;
+}
+
+.wreath .leaves path {
+  fill: rgba(167, 188, 166, 0.35);
+}
+
+.names {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: -0.4rem 0 0;
+  font-family: var(--script);
+  font-size: clamp(3rem, 13vw, 4rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink-names);
+  /* Pressed into the paper: a light edge below, a faint shadow above. */
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 -1px 0 rgba(43, 58, 46, 0.12);
+}
+
+.names .amp {
+  margin: -0.12em 0 -0.1em;
+  font-size: 0.7em;
+  color: var(--wheat-ink);
+}
+
+/* Room for the script's flourishes, which the ink mask would otherwise cut. */
+.ink {
+  display: inline-block;
+  margin: 0 -0.35em;
+  padding: 0 0.35em 0.1em;
+}
+
+/* Written in ink: a soft-edged mask slides from left to right over each word, then the wreath grows. */
+@supports ((mask-image: linear-gradient(#000, #000)) or (-webkit-mask-image: linear-gradient(#000, #000))) {
+  .ink-pending .names .ink,
+  .names.is-writing .ink {
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 250% 100%;
+    mask-size: 250% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+
+  .names.is-writing .ink {
+    animation: ink-write 1.15s cubic-bezier(0.45, 0.1, 0.35, 1) both;
+  }
+
+  .names.is-writing .ink-2 {
+    animation-duration: 0.5s;
+    animation-delay: 1.05s;
+  }
+
+  .names.is-writing .ink-3 {
+    animation-delay: 1.45s;
+  }
+}
+
+@keyframes ink-write {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+/* The wreath's leaves grow in, from the bottom up, while the names are written. */
+.ink-pending .wreath .leaves > *,
+.wreath-wrap:has(.is-writing) .wreath .leaves > * {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: leaf-in 0.45s ease-out both;
+  animation-delay: calc(0.4s + var(--i) * 45ms);
+}
+
+.ink-pending .wreath .leaves > * {
+  animation-play-state: paused;
+}
+
+@keyframes leaf-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.date {
+  margin: 0.2rem 0 0.1rem;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.town {
+  margin: 0;
+  font-size: 1.0625rem;
+  color: var(--ink-2);
+}
+
+.countdown {
+  margin: 1rem 0 0.9rem;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  font-style: italic;
+  color: var(--ink);
+}
+
+/* The countryside: watercolour hills and wheat (SVG), olive trees, and the swaying wheat (canvas). */
+.land {
+  position: relative;
+  flex: none;
+  height: clamp(9rem, 26vh, 15rem);
+}
+
+.land-still,
+.land-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.land-canvas {
+  z-index: 1;
+}
+
+/* Once the canvas is drawing the wheat, the still stalks step aside. */
+.hero.land-live .still-wheat {
+  display: none;
+}
+
+.still-wheat path {
+  stroke-width: 1;
+}
+
+.still-wheat .ear {
+  stroke-width: 3;
+  stroke: #B89652;
+}
+
+.tree {
+  position: absolute;
+  height: auto;
+  overflow: visible;
+  transform: translateX(-50%);
+}
+
+@media (min-width: 64rem) {
+  .tree {
+    scale: 1.7;
+    transform-origin: 50% 100%;
+  }
+}
+
+.scroll-cue {
+  position: absolute;
+  z-index: 2;
+  bottom: 1rem;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(43, 58, 46, 0.88);
+  color: var(--card);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.scroll-cue:hover {
+  color: var(--card);
+  background: var(--ink);
+}
+
+.scroll-cue svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* ---------- chapters ---------- */
+
+.chapter-section {
+  --w: var(--col);
+  padding: 4.5rem 0 5rem;
+}
+
+.chapter-section > :not(dialog) {
+  width: min(100% - 2rem, var(--w));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#lugares,
+#regalos {
+  --w: var(--wide);
+}
+
+.chapter {
+  margin-bottom: 2.25rem;
+  text-align: center;
+}
+
+.chapter h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 9vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* Under each chapter title, one of the five plants of the moodboard in ink. */
+.ornament {
+  width: 7.5rem;
+  height: auto;
+  margin: -0.25rem auto 0.9rem;
+  overflow: visible;
+  color: var(--sage);
+}
+
+.plant .fill,
+.ornament .fill,
+.bouquet .fill,
+.envelope-sprig .fill {
+  fill: currentColor;
+  fill-opacity: 0.35;
+}
+
+.plant-margarita .core {
+  fill: var(--wheat);
+  fill-opacity: 1;
+}
+
+.lead {
+  max-width: 32rem;
+  margin: 0 auto;
+  font-size: 1.1875rem;
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+
+/* ---------- the day: candles on log slices, and the sun clock in the margin ---------- */
+
+.day {
+  position: relative;
+}
+
+/* A thin sage line down the day, the candles standing along it. */
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  bottom: 0;
+  left: 2.15rem;
+  border-left: 1.5px solid var(--sage-light);
+}
+
+.timeline {
+  position: relative;
+  margin: 0;
+  padding: 0 3.25rem 0 4.25rem;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  padding: 0.35rem 0 2.25rem;
+}
+
+.candle-wrap {
+  position: absolute;
+  top: -1rem;
+  left: -3.6rem;
+  width: 2.9rem;
+}
+
+.candle {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.c-log {
+  fill: #E2CDA9;
+  stroke: var(--wood);
+  stroke-width: 1;
+}
+
+.c-log-side {
+  fill: var(--terracotta);
+  stroke: var(--wood);
+  stroke-width: 1;
+}
+
+.c-ring {
+  fill: none;
+  stroke: var(--wood);
+  stroke-opacity: 0.5;
+  stroke-width: 0.8;
+}
+
+.c-wax,
+.c-wax-top {
+  fill: #FFFDF6;
+  stroke: #B9AE96;
+  stroke-width: 1;
+}
+
+.c-wick {
+  fill: none;
+  stroke: #4A4036;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* The light of a lit candle: a warm glow around the whole drawing. */
+.candle {
+  transition: filter 0.6s ease;
+}
+
+.is-lit .candle {
+  filter: drop-shadow(0 -0.3rem 0.45rem rgba(242, 196, 107, 0.55));
+}
+
+.timeline.is-night .is-lit .candle,
+.night .is-lit .candle {
+  filter: drop-shadow(0 -0.3rem 0.6rem rgba(242, 196, 107, 0.75));
+}
+
+.c-fire {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: opacity 0.5s ease;
+}
+
+.c-flame {
+  fill: #F2C46B;
+}
+
+.c-core {
+  fill: #FFF6DC;
+}
+
+.is-lit .c-fire {
+  opacity: 1;
+  animation: flicker 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes flicker {
+  0% {
+    transform: rotate(-2deg) scaleY(1);
+  }
+  40% {
+    transform: rotate(1.5deg) scaleY(1.06);
+  }
+  70% {
+    transform: rotate(-1deg) scaleY(0.96);
+  }
+  100% {
+    transform: rotate(2deg) scaleY(1.03);
+  }
+}
+
+.step-time {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wheat-ink);
+}
+
+.step h3 {
+  margin: 0.05rem 0 0.1rem;
+  font-family: var(--serif);
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.step-place {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.step-art {
+  display: block;
+  width: 6.5rem;
+  margin-top: 0.6rem;
+  color: var(--sage-deep);
+}
+
+.interlude {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -0.5rem 0 0;
+  padding: 0 0 2.25rem;
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.interlude p {
+  margin: 0;
+}
+
+.interlude-art {
+  flex: none;
+  width: 3rem;
+  color: var(--sage-deep);
+}
+
+/* The horizon: drawn across the whole day, margin included, where the sun turns into the moon. */
+.sunset {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 -3.25rem 2.25rem -4.25rem;
+  padding: 0.85rem 3.25rem 0 4.25rem;
+  border-top: 2px dashed var(--wheat);
+  color: var(--wheat-ink);
+}
+
+.sunset p {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.sunset strong {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+}
+
+.sunset-art {
+  flex: none;
+  width: 2.75rem;
+  color: var(--terracotta-ink);
+}
+
+.sun-track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2.75rem;
+  pointer-events: none;
+}
+
+.sun-track::before {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  bottom: 1.25rem;
+  left: 50%;
+  border-left: 2px dotted rgba(117, 96, 43, 0.35);
+}
+
+/* position: sticky keeps the sun level with the middle of the screen while the day scrolls by. */
+.sun {
+  position: sticky;
+  top: calc(50vh - 1.25rem);
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0 auto;
+}
+
+.sun svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(207, 180, 128, 0.7));
+  transition: filter 0.5s ease;
+}
+
+.sun-disc {
+  fill: #E3B860;
+  fill: color-mix(in srgb, #C46E3C calc(var(--dusk, 0) * 100%), #E3B860);
+  transition: opacity 0.5s ease;
+}
+
+.sun-rays {
+  stroke: #D2A651;
+  opacity: calc(1 - var(--dusk, 0) * 0.7);
+  transition: opacity 0.5s ease;
+}
+
+.moon-disc {
+  fill: #F6F2E6;
+  stroke: #8E8A72;
+  stroke-width: 1;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.sun-track.is-night .sun-disc,
+.sun-track.is-night .sun-rays {
+  opacity: 0;
+}
+
+.sun-track.is-night .moon-disc {
+  opacity: 1;
+}
+
+.sun-track.is-night .sun svg {
+  filter: drop-shadow(0 0 6px rgba(185, 205, 224, 0.8));
+}
+
+.moon-end {
+  display: none;
+}
+
+/* Reduced motion: no clock, just the sun at the top of the day and the moon at the bottom. */
+.still .sun {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin-left: -1.25rem;
+}
+
+.still .moon-end {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-left: -1.25rem;
+}
+
+.still .moon-end .moon-disc {
+  opacity: 1;
+}
+
+@media (min-width: 40rem) {
+  .step-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+
+  .step-card > * {
+    grid-column: 1;
+  }
+
+  .step-card .step-art {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+    width: 8.5rem;
+    margin-top: 0;
+  }
+}
+
+/* ---------- the places ---------- */
+
+.venues {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.venue {
+  padding: 1rem 0.8rem 1.2rem;
+  border: 1px solid var(--rule);
+  border-radius: 1.25rem;
+  background: var(--card);
+  box-shadow: 0 0.5rem 1.5rem rgba(80, 55, 20, 0.08);
+  text-align: center;
+}
+
+.venue-art {
+  width: min(13rem, 80%);
+  margin: 0 auto 0.75rem;
+  color: var(--ink);
+}
+
+.venue h3 {
+  margin: 0 0 0.2rem;
+  font-family: var(--serif);
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.venue-when {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--wheat-ink);
+}
+
+.venue-parking {
+  display: flex;
+  gap: 0.65rem;
+  max-width: 26rem;
+  margin: 0 auto 1.25rem;
+  text-align: left;
+  color: var(--ink-2);
+}
+
+.parking-sign {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: 0.1rem;
+  border-radius: 0.35rem;
+  background: var(--sage-deep);
+  color: #FFFFFF;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.road {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.road-art {
+  flex: none;
+  width: 3.25rem;
+  color: var(--sage-deep);
+}
+
+@media (min-width: 56rem) {
+  .venues {
+    grid-template-columns: 1fr minmax(9rem, 13rem) 1fr;
+    align-items: stretch;
+  }
+
+  .venue {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .venue .btn {
+    margin-top: auto;
+  }
+
+  .road {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* ---------- how to get there ---------- */
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+  padding: 0.35rem;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: rgba(252, 250, 244, 0.8);
+}
+
+.tabs [role="tab"] {
+  min-height: 3.25rem;
+  padding: 0.45rem 0.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--ink);
+  font: 700 1.0625rem/1.2 var(--body);
+  cursor: pointer;
+}
+
+.tabs [role="tab"]:hover {
+  background: var(--sage-mist);
+}
+
+.tabs [aria-selected="true"],
+.tabs [aria-selected="true"]:hover {
+  background: var(--sage-deep);
+  color: #FFFFFF;
+}
+
+.options {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.options li {
+  padding: 1.1rem 1.25rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--card);
+}
+
+.options h3 {
+  margin: 0.35rem 0 0.25rem;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.options p {
+  margin: 0 0 0.35rem;
+}
+
+.mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  color: var(--ink-2);
+}
+
+.badge {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--wheat-soft);
+  color: var(--wheat-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+
+/* ---------- staying ---------- */
+
+.stay {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.stay-cat {
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--card);
+}
+
+.stay-cat summary {
+  position: relative;
+  display: grid;
+  gap: 0.1rem;
+  min-height: 3.5rem;
+  padding: 1rem 3.5rem 1rem 1.25rem;
+  border-radius: 1rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.stay-cat summary::-webkit-details-marker {
+  display: none;
+}
+
+.stay-cat summary::after {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  right: 1.25rem;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--sage-deep);
+  transform: translateY(-50%);
+}
+
+.stay-cat[open] > summary::after {
+  content: "–";
+}
+
+.stay-title {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.stay-teaser {
+  color: var(--ink-2);
+}
+
+.stay-body {
+  padding: 0.75rem 1.25rem 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.zone {
+  margin: 1.25rem 0 0.25rem;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--wheat-ink);
+}
+
+.places {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.places li {
+  padding: 0.6rem 0 0.75rem;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.places li:last-child {
+  border-bottom: 0;
+}
+
+.places p {
+  margin: 0.1rem 0;
+}
+
+.place-name a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.place-name svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.meta {
+  color: var(--wheat-ink);
+}
+
+/* ---------- gift list (markup from shared/ui.js) ---------- */
+
+.demo-note {
+  margin: -0.75rem auto 1.25rem;
+  font-size: 1.0625rem;
+  font-style: italic;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.how {
+  max-width: 34rem;
+  margin: 0 auto 1.5rem;
+  text-align: center;
+}
+
+/* Before the RSVP it asks guests to confirm; after it, it holds the account number. */
+.guest-box {
+  max-width: 34rem;
+  margin: 0 auto 2.25rem;
+  padding: 0.9rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-top: 5px solid var(--wheat);
+  border-radius: 1rem;
+  background: var(--card);
+  text-align: center;
+}
+
+.guest-box:empty {
+  display: none;
+}
+
+.guest-box p {
+  margin: 0.5rem 0;
+}
+
+.guest-box .section-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+
+.iban {
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+
+.lookup {
+  margin-top: 0.75rem;
+  text-align: left;
+}
+
+.lookup summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  color: var(--sage-deep);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.lookup form {
+  margin-top: 0.75rem;
+}
+
+.gift-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.gift {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.35rem;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--card);
+}
+
+.gift figure {
+  position: relative;
+  margin: 0;
+}
+
+.gift img,
+.no-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  background: var(--wheat-soft);
+  object-fit: cover;
+}
+
+.no-photo {
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 2.5rem;
+  color: var(--wheat-ink);
+}
+
+.gift-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.gift h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.gift .blurb,
+.gift .price,
+.gift .note {
+  margin: 0;
+}
+
+.gift .blurb {
+  color: var(--ink-2);
+}
+
+.price {
+  font-weight: 700;
+}
+
+.progress {
+  height: 0.55rem;
+  margin: 0.3rem 0 0.1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #E6E0CC;
+}
+
+.progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--sage-deep), var(--sage));
+  transition: width 0.5s ease;
+}
+
+.gift-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-top: 0.4rem;
+}
+
+.gift.is-taken img {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+/* Marked off with a red rubber stamp. The note under the bar says the same in words. */
+.gift.is-taken figure::after {
+  content: attr(data-stamp);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0.3rem 0.5rem;
+  border: 2px solid var(--terracotta-ink);
+  border-radius: 0.4rem;
+  background: rgba(252, 250, 244, 0.94);
+  color: var(--terracotta-ink);
+  font: 700 0.9rem/1 var(--body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-10deg);
+}
+
+@media (min-width: 40rem) {
+  .gift-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The photo row keeps its height, so every card's text starts at the same line. */
+  .gift {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0.75rem;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .gift img,
+  .no-photo {
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+  }
+
+  .gift-body {
+    flex: 1;
+    padding: 0 1.15rem 1.15rem;
+  }
+
+  .gift-actions {
+    margin-top: auto;
+    padding-top: 0.4rem;
+  }
+
+  .gift.is-taken figure::after {
+    padding: 0.4rem 0.8rem;
+    font-size: 1.05rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .gift-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.demo-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.5rem;
+  color: var(--ink-2);
+}
+
+.ledger-box {
+  max-width: 34rem;
+  padding: 0 1.25rem;
+  border: 1px dashed var(--field);
+  border-radius: 1rem;
+  background: rgba(252, 250, 244, 0.6);
+}
+
+.ledger-box summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  color: var(--sage-deep);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ledger-box h3 {
+  margin: 1rem 0 0.25rem;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+}
+
+.ledger {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ledger p {
+  margin: 0.1rem 0;
+}
+
+.ledger .blurb {
+  font-style: italic;
+}
+
+/* ---------- dialog and forms ---------- */
+
+dialog {
+  width: min(100% - 2rem, 30rem);
+  max-height: calc(100% - 2rem);
+  padding: 1.5rem 1.25rem;
+  overflow: auto;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1.5rem 4rem rgba(31, 43, 35, 0.35);
+}
+
+dialog::backdrop {
+  background: rgba(31, 43, 35, 0.55);
+}
+
+/* Browsers without <dialog> show it inline: hide it when closed and float it when open. */
+dialog:not([open]) {
+  display: none;
+}
+
+dialog.is-fallback {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 100vmax rgba(31, 43, 35, 0.55);
+}
+
+dialog h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.dialog-sub {
+  margin: 0 0 1rem;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.dialog-extra:empty {
+  display: none;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dialog-done,
+.dialog-gate {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+
+.dialog-done p,
+.dialog-gate p {
+  margin: 0;
+}
+
+.dialog-gate .lookup,
+.done-more {
+  width: 100%;
+}
+
+.transfer {
+  margin: 0;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+}
+
+.transfer div {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.transfer dt {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.transfer dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.transfer .link {
+  margin-left: 0.5rem;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 1.1rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.hint {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+input,
+textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.85rem;
+  border: 2px solid var(--field);
+  border-radius: 0.7rem;
+  background: #FFFFFF;
+  color: var(--ink);
+  font: 400 1.125rem/1.4 var(--body);
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  border-color: var(--sage-deep);
+  outline: 3px solid var(--sage-deep);
+  outline-offset: 1px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+/* Big rows to tap, not tiny circles. */
+label.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--rule);
+  border-radius: 0.8rem;
+  background: #FFFFFF;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+label.choice:has(input:checked) {
+  border-color: var(--sage-deep);
+  background: var(--sage-mist);
+}
+
+.choice input {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--sage-deep);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-error {
+  min-height: 1.2em;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+  color: var(--error);
+}
+
+.form-error:empty {
+  margin: 0;
+}
+
+/* Honeypot: invisible to people, irresistible to form-filling robots. */
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ---------- hotel discounts, at the top of "Dónde dormir" ---------- */
+
+.discounts {
+  margin: 0.5rem 0 1.25rem;
+  padding: 0.6rem 0.7rem 0.4rem;
+}
+
+.discounts-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.35rem;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* A little terracotta price tag. */
+.discounts-title::before {
+  content: "%";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--terracotta-ink);
+  color: #FFFFFF;
+  font-family: var(--body);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.discounts p {
+  margin: 0.2rem 0;
+}
+
+.discount-list {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.discount-list li {
+  padding: 0.6rem 0;
+  border-top: 1px dotted var(--rule);
+}
+
+.discount-code {
+  padding: 0.05rem 0.45rem;
+  border-radius: 0.35rem;
+  background: var(--wheat-soft);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- RSVP ---------- */
+
+.rsvp-intro {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--sage-mist);
+  text-align: center;
+}
+
+/* The advice for the couple: a small card of its own, with a sprig of eucalyptus. */
+.advice {
+  position: relative;
+  margin: 1.5rem -0.25rem 1.25rem;
+  padding: 1.6rem 0.8rem 0;
+}
+
+.advice::before {
+  content: "";
+  position: absolute;
+  top: -1.9rem;
+  right: 0.25rem;
+  width: 6.5rem;
+  height: 2.4rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 40' fill='none' stroke='%23758675' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 26Q60 12 116 22'/%3E%3Ccircle cx='16' cy='14' r='7'/%3E%3Ccircle cx='28' cy='29' r='6.5'/%3E%3Ccircle cx='42' cy='9' r='6'/%3E%3Ccircle cx='55' cy='25' r='5.6'/%3E%3Ccircle cx='68' cy='7.5' r='5.2'/%3E%3Ccircle cx='81' cy='26' r='4.8'/%3E%3Ccircle cx='94' cy='10.5' r='4.4'/%3E%3Ccircle cx='106' cy='29' r='4'/%3E%3Cpath d='M16 21v2M28 22v-1M42 15v2M55 19v-1M68 13v2M81 21v-2M94 15v2M106 25v-2'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(-8deg);
+}
+
+.advice-to {
+  margin: 0 0 0.2rem;
+  font-family: var(--script);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--ink-names);
+  text-align: center;
+}
+
+.advice label {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.advice textarea {
+  border-style: dashed;
+  border-color: var(--sage);
+  background: #FFFEF9;
+  font-family: var(--serif);
+  font-style: italic;
+}
+
+.rsvp-card {
+  max-width: 36rem;
+  padding: 1.1rem 0.85rem;
+}
+
+.rsvp-card .rsvp + .rsvp {
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.already,
+.rsvp-done {
+  text-align: center;
+}
+
+.rsvp-done h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#rsvp-form .btn {
+  width: 100%;
+}
+
+#confirmar {
+  padding-bottom: 7rem;
+}
+
+/* ---------- cotton paper: every card on the page ---------- */
+
+/* Deckle-edged paper, stretched from one small drawing (--deckle) so the edge stays irregular at
+   any size. A drop shadow follows the torn edge, where a box shadow would show a straight one. */
+.paper,
+.gift,
+.guest-box,
+.discounts,
+.rsvp-card,
+.advice,
+.venue {
+  border: 10px solid transparent;
+  border-radius: 0;
+  border-image: var(--deckle) 16 fill / 10px stretch;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 0.3rem 0.5rem rgba(60, 70, 50, 0.12));
+}
+
+.gift.is-taken {
+  filter: drop-shadow(0 0.15rem 0.3rem rgba(60, 70, 50, 0.08));
+}
+
+/* ---------- the night: questions and goodbye ---------- */
+
+.night {
+  --focus: var(--wheat);
+  color: var(--night-ink);
+}
+
+.night a {
+  color: var(--night-link);
+}
+
+.night a:hover {
+  color: #E6EFE2;
+}
+
+.night .kicker {
+  color: var(--wheat);
+}
+
+.night .lead,
+.night .note {
+  color: var(--night-ink-2);
+}
+
+.night .ornament {
+  color: var(--sage-light);
+}
+
+/* The night comes in under the bouquet: transparent at the top, so the dusk shows through. */
+#preguntas {
+  padding-top: 0;
+  background: linear-gradient(to bottom, rgba(31, 43, 35, 0) 0, var(--night) 4.5rem);
+}
+
+.night-in {
+  padding-top: 3rem;
+  text-align: center;
+}
+
+.bouquet {
+  width: min(15rem, 70%);
+  height: auto;
+  margin: 0 auto 0.5rem;
+  overflow: visible;
+  color: var(--sage-light);
+}
+
+.bouquet .plant-margarita .core,
+.bouquet .core {
+  fill: var(--wheat);
+  fill-opacity: 1;
+}
+
+.faq {
+  border-top: 1px solid rgba(243, 238, 226, 0.2);
+}
+
+.faq details {
+  border-bottom: 1px solid rgba(243, 238, 226, 0.2);
+}
+
+.faq summary {
+  position: relative;
+  min-height: 3.5rem;
+  padding: 1rem 2.75rem 1rem 0;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary::after {
+  content: "+";
+  position: absolute;
+  top: 0.75rem;
+  right: 0.25rem;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--wheat);
+}
+
+.faq details[open] summary::after {
+  content: "–";
+}
+
+.faq details p {
+  margin: 0 0 1.1rem;
+  color: var(--night-ink-2);
+}
+
+.closing {
+  position: relative;
+  padding: 2rem 1rem 3.5rem;
+  background: var(--night);
+  text-align: center;
+}
+
+.closing-sky {
+  position: relative;
+  height: 7rem;
+}
+
+/* A few stars, drawn as shadows of one dot. */
+.closing-sky::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    -9rem 0.5rem 0 #F3EEE2, -5rem 2.5rem 0 #C7D2C6, -1.5rem 0.2rem 0 #F3EEE2, 2rem 2.8rem 0 #C7D2C6,
+    6rem 0.8rem 0 #F3EEE2, 9.5rem 2.2rem 0 #C7D2C6, -12rem 2.8rem 0 #C7D2C6, 12.5rem 0 0 #F3EEE2;
+}
+
+.closing-moon {
+  position: absolute;
+  top: 0;
+  right: max(1rem, 50% - 10rem);
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.closing-moon path {
+  fill: #F6F2E6;
+}
+
+/* Three candles on a log, still lit at the end of the night. */
+.closing-candles {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  transform: translateX(-50%);
+}
+
+.closing-candles .candle {
+  width: 2.6rem;
+}
+
+.closing-candles .candle + .candle {
+  margin-left: -0.6rem;
+}
+
+.closing-script {
+  margin: 0.5rem 0 0;
+  font-family: var(--script);
+  font-size: clamp(3.25rem, 15vw, 5rem);
+  line-height: 1.15;
+  color: var(--night-ink);
+}
+
+.closing-names {
+  margin: 0.25rem 0 1rem;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--wheat);
+}
+
+.closing p {
+  max-width: 34rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.closing .btn {
+  margin: 0.75rem 0 1rem;
+}
+
+/* ---------- gypsophila florets drifting down (app.js, florets()) ---------- */
+
+.floret {
+  position: fixed;
+  z-index: 20;
+  top: -2rem;
+  width: var(--size, 1rem);
+  height: var(--size, 1rem);
+  pointer-events: none;
+  animation: floret-fall 18s linear forwards;
+}
+
+.floret svg {
+  width: 100%;
+  height: 100%;
+  fill: #FFFFFF;
+  stroke: #9AA897;
+  stroke-width: 0.8;
+  opacity: 0.9;
+}
+
+@keyframes floret-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--drift, 2rem), 55vh) rotate(160deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--drift, 2rem) * -0.5), 110vh) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- wide screens ---------- */
+
+@media (min-width: 48rem) {
+  .invite {
+    width: 26rem;
+  }
+
+  .wreath-wrap {
+    width: 21rem;
+  }
+
+  .names {
+    font-size: 4.4rem;
+  }
+
+  .chapter-section {
+    padding: 6rem 0 6.5rem;
+  }
+
+  .timeline {
+    padding-right: 4.5rem;
+  }
+
+  .sunset {
+    margin-right: -4.5rem;
+    padding-right: 4.5rem;
+  }
+
+  .sun-track {
+    width: 3.5rem;
+  }
+
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  dialog {
+    padding: 2rem 2rem 1.75rem;
+  }
+
+  .rsvp-card {
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

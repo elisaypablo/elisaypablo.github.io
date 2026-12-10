@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es" data-mood="tarde">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Prototipo B · Relato</title>
+  <script>
+    // Decided before the first paint, so the envelope never flashes in or out. It shows on the first
+    // visit only, never with reduced motion or when arriving at a section link, and the page never
+    // depends on it: if app.js has not taken over once the page has loaded, it simply goes away.
+    (function () {
+      var root = document.documentElement;
+      var still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      var seen = false;
+      try {
+        seen = localStorage.getItem("boda-b-sobre-v1") === "abierto";
+      } catch (e) {
+        seen = false;
+      }
+      root.className += still ? " still" : " ink-pending";
+      if (!still && !seen && !location.hash) root.className += " has-envelope";
+      function failsafe() {
+        if (window.__relato) return;
+        root.classList.remove("has-envelope");
+        root.classList.remove("ink-pending");
+      }
+      window.addEventListener("load", function () { setTimeout(failsafe, 300); });
+      setTimeout(failsafe, 8000);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Literata:ital,wght@0,400;0,600;0,700;1,400&family=Pinyon+Script&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- The envelope: only visible while <html> has .has-envelope (see the script above). -->
+  <div class="envelope" id="envelope" role="dialog" aria-modal="true" aria-labelledby="envelope-title">
+    <div class="envelope-scene">
+      <p class="envelope-to" id="envelope-title">Una invitación para vosotros</p>
+      <div class="envelope-body">
+        <div class="envelope-back" aria-hidden="true"></div>
+        <div class="envelope-letter paper" aria-hidden="true"><span class="envelope-names">Elisa &amp; Pablo</span><span class="envelope-date">19 · 06 · 2027</span></div>
+        <div class="envelope-pocket" aria-hidden="true"></div>
+        <div class="envelope-flap" aria-hidden="true"></div>
+        <button class="seal" id="seal" type="button" aria-label="Abrir la invitación">
+          <span class="seal-half seal-left" aria-hidden="true"><span class="seal-face">E&amp;P</span></span>
+          <span class="seal-half seal-right" aria-hidden="true"><span class="seal-face">E&amp;P</span></span>
+        </button>
+      </div>
+      <p class="envelope-hint">Tocad el sello para abrirla</p>
+      <button class="envelope-skip" id="envelope-skip" type="button">Entrar sin abrir</button>
+    </div>
+  </div>
+
+  <div class="page" id="page">
+    <p class="proto-bar">Web en preparación, con datos de ejemplo</p>
+
+    <nav class="bar" aria-label="Secciones">
+      <a class="bar-mark" href="#inicio" aria-label="Volver al principio">E&amp;P</a>
+      <span class="bar-here" aria-hidden="true"></span>
+      <button class="bar-menu" type="button" aria-expanded="false" aria-controls="bar-links">Secciones</button>
+      <ul class="bar-links" id="bar-links">
+        <li><a href="#el-dia">El día</a></li>
+        <li><a href="#lugares">Los lugares</a></li>
+        <li><a href="#como-llegar">Cómo llegar</a></li>
+        <li><a href="#estancia">Estancia</a></li>
+        <li><a href="#regalos">Lista de bodas</a></li>
+        <li><a href="#confirmar">Confirmar</a></li>
+        <li><a href="#preguntas">Preguntas</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <noscript><p class="noscript">Esta web necesita JavaScript para funcionar.</p></noscript>
+      <section class="hero" id="inicio" data-mood="tarde" data-title="Inicio" aria-label="Portada"></section>
+      <section class="chapter-section" id="el-dia" data-mood="tarde" data-title="El día" aria-labelledby="el-dia-title"></section>
+      <section class="chapter-section" id="lugares" data-mood="dorada" data-title="Los lugares" aria-labelledby="lugares-title"></section>
+      <section class="chapter-section" id="como-llegar" data-mood="dorada" data-title="Cómo llegar" aria-labelledby="como-llegar-title"></section>
+      <section class="chapter-section" id="estancia" data-mood="dorada" data-title="Estancia" aria-labelledby="estancia-title"></section>
+      <section class="chapter-section" id="regalos" data-mood="anochecer" data-title="Lista de bodas" aria-labelledby="regalos-title"></section>
+      <section class="chapter-section" id="confirmar" data-mood="anochecer" data-title="Confirmar" aria-labelledby="confirmar-title"></section>
+      <section class="chapter-section night" id="preguntas" data-mood="noche" data-title="Preguntas" aria-labelledby="preguntas-title"></section>
+    </main>
+
+    <footer class="closing night" id="cierre" data-mood="noche" data-title="Os esperamos"></footer>
+  </div>
+
+  <script src="shared/content.js"></script>
+  <script src="shared/utils.js"></script>
+  <script src="shared/rules.js"></script>
+  <script src="shared/api.js"></script>
+  <script src="shared/ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

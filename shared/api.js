@@ -1,0 +1,139 @@
+// Everything that needs a server: the gift list, contributions and RSVPs.
+// With WEDDING.backend.url empty it runs in demo mode: same rules (rules.js), but stored in this
+// browser only. With the Apps Script URL it talks to the wedding's Google sheet instead.
+// Both modes answer the same way, so the pages never need to know which one is running.
+(function () {
+  "use strict";
+
+  const W = window.WEDDING;
+  const ENDPOINT = (W.backend && W.backend.url) || "";
+  const DEMO_KEY = "boda-prototipo-v3"; // v3: one RSVP per guest
+  const GUEST_KEY = "boda-invitado-v1";
+  const TIMEOUT = 20000; // the Apps Script can take a few seconds to wake up
+
+  // ---------- this guest, remembered on their phone ----------
+
+  function guest() {
+    try {
+      const data = JSON.parse(localStorage.getItem(GUEST_KEY) || "null");
+      return data && data.name ? data : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function remember(name, result) {
+    if (!result.ok) return result;
+    try {
+      localStorage.setItem(GUEST_KEY, JSON.stringify({ name: result.party || name, iban: result.iban || "", holder: result.holder || "" }));
+    } catch (e) {
+      // Private mode: the account number shows now but will not be remembered.
+    }
+    return result;
+  }
+
+  // ---------- demo mode ----------
+
+  function catalog() {
+    return W.gifts.items.map((g) => ({ id: g.id, name: g.name, price: g.price, blurb: g.blurb, photo: g.photo || "", url: g.url || "" }));
+  }
+
+  function loadDemo() {
+    try {
+      const data = JSON.parse(localStorage.getItem(DEMO_KEY) || "null");
+      if (data && Array.isArray(data.entries) && Array.isArray(data.rsvps)) return data;
+    } catch (e) {
+      // Blocked or corrupt storage: start again from the seed.
+    }
+    return JSON.parse(JSON.stringify(W.demo.seed));
+  }
+
+  function saveDemo(data) {
+    try {
+      localStorage.setItem(DEMO_KEY, JSON.stringify(data));
+    } catch (e) {
+      // Private mode: changes last until the page is closed.
+    }
+  }
+
+  // A short pause, so the demo shows the same "sending" state the real backend will.
+  function later(value) {
+    return new Promise((resolve) => setTimeout(() => resolve(value), 350));
+  }
+
+  // Mirrors backend/codigo.js action by action.
+  function demo(action, body) {
+    if (body.website) return later({ ok: true });
+    const data = loadDemo();
+    const bank = { iban: W.demo.bank.iban, holder: W.demo.bank.holder };
+
+    if (action === "regalos") {
+      const items = catalog();
+      return later({ ok: true, items, status: Rules.giftStatus(items, data.entries) });
+    }
+    // The couple write these in the sheet's "Descuentos" tab; the demo shows invented ones.
+    if (action === "descuentos") return later({ ok: true, items: W.demo.discounts.slice() });
+    if (action === "lookup") {
+      const wanted = Rules.sameName(body.name);
+      if (!wanted) return later({ ok: false, reason: "name" });
+      const found = data.rsvps.filter((r) => Rules.sameName(r.name) === wanted)[0];
+      return later(found ? Object.assign({ ok: true, party: found.name }, bank) : { ok: false, reason: "not-found" });
+    }
+    if (action === "rsvp") {
+      const checked = Rules.rsvp(body);
+      if (!checked.rsvp) return later(Object.assign({ ok: false }, checked));
+      data.rsvps.push(Object.assign({ at: new Date().toISOString() }, checked.rsvp));
+      saveDemo(data);
+      return later(Object.assign({ ok: true }, bank));
+    }
+    const items = catalog();
+    const checked = Rules.gift(Object.assign({}, body, { action }), Rules.giftStatus(items, data.entries), items);
+    if (!checked.entry) return later(Object.assign({ ok: false }, checked));
+    data.entries.push(Object.assign({ at: new Date().toISOString() }, checked.entry));
+    saveDemo(data);
+    return later({ ok: true });
+  }
+
+  // ---------- real backend ----------
+
+  function remote(action, body) {
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = controller && setTimeout(() => controller.abort(), TIMEOUT);
+    // A plain-text body keeps this a "simple" request: Apps Script cannot answer a CORS preflight.
+    const request = action === "regalos" || action === "descuentos"
+      ? fetch(`${ENDPOINT}?action=${action}`, { signal: controller && controller.signal })
+      : fetch(ENDPOINT, { method: "POST", body: JSON.stringify(Object.assign({ action }, body)), signal: controller && controller.signal });
+    return request
+      .then((res) => res.json())
+      .catch(() => ({ ok: false, reason: "network" }))
+      .finally(() => clearTimeout(timer));
+  }
+
+  const send = ENDPOINT ? remote : demo;
+
+  // ---------- what the pages use ----------
+
+  window.Api = {
+    mode: ENDPOINT ? "remote" : "demo",
+    guest,
+    giftList: () => send("regalos", {}),
+    discounts: () => send("descuentos", {}),
+    pledge: (fields) => send("pledge", fields),
+    buy: (fields) => send("buy", fields),
+    free: (fields) => send("free", fields),
+    rsvp: (fields) => send("rsvp", fields).then((r) => remember(Rules.rsvp(fields).rsvp?.name ?? fields.name, r)),
+    lookup: (fields) => send("lookup", fields).then((r) => remember(fields.name, r)),
+
+    // Demo only: what the couple would see in the sheet. In the real web they open the sheet.
+    ledger: () => Promise.resolve(loadDemo()),
+    resetDemo() {
+      try {
+        localStorage.removeItem(DEMO_KEY);
+        localStorage.removeItem(GUEST_KEY);
+      } catch (e) {
+        // Nothing stored.
+      }
+      return Promise.resolve();
+    },
+  };
+})();
