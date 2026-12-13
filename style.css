@@ -711,6 +711,8 @@ p {
   position: absolute;
   inset: -4% -3% -2%;
   width: 106%;
+  /* The page caps every svg at 100% wide; this one has to spill 3% each side to stay centred. */
+  max-width: none;
   height: 106%;
   overflow: visible;
 }
@@ -1039,35 +1041,6 @@ p {
 
 .still .heron {
   display: none;
-}
-
-.scroll-cue {
-  position: absolute;
-  z-index: 2;
-  bottom: 1rem;
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  padding: 0.35rem 1.1rem;
-  border-radius: 999px;
-  background: rgba(43, 58, 46, 0.88);
-  color: var(--card);
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-.scroll-cue:hover {
-  color: var(--card);
-  background: var(--ink);
-}
-
-.scroll-cue svg {
-  width: 1.2rem;
-  height: 1.2rem;
 }
 
 /* ---------- chapters ---------- */

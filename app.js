@@ -404,8 +404,7 @@
         ${SALT.map(([left, bottom, width]) => `<svg class="salt" viewBox="0 0 64 16" style="left: ${left}%; bottom: ${bottom}%; width: ${width}rem">${SALT_PILES}</svg>`).join("")}
         <canvas class="land-canvas"></canvas>
       </div>
-      <svg class="heron" viewBox="0 0 120 60" aria-hidden="true">${HERON}</svg>
-      <a class="scroll-cue" href="#el-dia">Así será el día ${ART.arrow}</a>`;
+      <svg class="heron" viewBox="0 0 120 60" aria-hidden="true">${HERON}</svg>`;
   }
 
   // A little egret, the white heron of the marsh, flying: neck tucked, legs trailing.
@@ -785,10 +784,44 @@
     const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     // A slow font must not keep the names hidden: after a second and a half, write with what there is.
     Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, 1500))]).then(() => {
+      centreNames();
       names.classList.add("is-writing");
       root.classList.remove("ink-pending");
       // Once, as the envelope opens: an egret crosses the sky over the marsh.
       document.getElementById("inicio").classList.add("heron-go");
+    });
+  }
+
+  // Script letters start and end in long flourishes, so a word centred by its box looks off centre:
+  // "Elisa" and "Pablo" both lean right. Each line moves by what its ink is off the wreath's centre.
+  // The ink of a word comes from the canvas (actualBoundingBox). The y's sprig is left out: the eye
+  // centres the letter, and the sprig hangs off it like a flourish.
+  function centreNames() {
+    const names = document.getElementById("nombres");
+    const wreath = document.querySelector(".wreath-wrap .wreath");
+    if (!names || !wreath) return;
+    const target = wreath.getBoundingClientRect();
+    const centre = target.left + target.width / 2;
+    const ctx = document.createElement("canvas").getContext("2d");
+    names.querySelectorAll(".ink").forEach((line) => {
+      line.style.translate = "";
+      let left = Infinity;
+      let right = -Infinity;
+      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const start = range.getBoundingClientRect().left;
+        const style = getComputedStyle(node.parentElement);
+        ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const m = ctx.measureText(node.textContent);
+        left = Math.min(left, start - m.actualBoundingBoxLeft);
+        right = Math.max(right, start + m.actualBoundingBoxRight);
+      }
+      if (!isFinite(left)) return;
+      const shift = Math.round((centre - (left + right) / 2) * 10) / 10;
+      if (Math.abs(shift) > 0.5) line.style.translate = `${shift}px 0`;
     });
   }
 
@@ -1283,4 +1316,8 @@
   safe(florets);
   safe(tabs);
   safe(giftList);
+  // The names sit on their ink, not their box: again once the fonts are in, and on every resize.
+  safe(centreNames);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => safe(centreNames));
+  window.addEventListener("resize", debounce(() => safe(centreNames), 150));
 })();
