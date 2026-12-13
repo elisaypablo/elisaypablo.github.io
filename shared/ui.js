@@ -19,6 +19,7 @@
     coupleHref: "#/novios", // null leaves the demo link out
     photo: [720, 540], // gift photo size asked from Unsplash
     onGuestChange: null, // after a lookup or a demo reset; by default only the guest box is repainted
+    busHref: null, // where the bus times are on the page; null leaves the link out (A has none)
   };
 
   let giftData = null; // last answer from Api.giftList(): { items, status }
@@ -455,6 +456,7 @@
           </label>
           ${r.askBus ? `<fieldset>
             <legend>${esc(r.busQuestion)}</legend>
+            ${opts.busHref ? `<p class="hint bus-hint"><a href="${esc(opts.busHref)}">Ver los horarios del autobús</a></p>` : ""}
             ${choices("bus", BUS_CHOICES)}
           </fieldset>` : ""}
           <fieldset>

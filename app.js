@@ -1,5 +1,5 @@
 // Prototype B · Relato: the wedding day told as one long page, from the envelope to the night.
-// Look: the couple's moodboard. Countryside, olive and wheat, cotton paper, ink botanicals, candles.
+// Look: the couple's moodboard (cotton paper, ink botanicals, candles) over the marsh of El Puerto.
 // Content comes from shared/content.js; the gift list and the RSVP are shared/ui.js, as in A.
 (function () {
   "use strict";
@@ -15,7 +15,16 @@
   const ENVELOPE_KEY = "boda-b-sobre-v1";
 
   const [nameA, nameB] = W.couple.names;
-  const initials = `${nameA[0]}&${nameB[0]}`;
+  const coupleText = `${nameA} y ${nameB}`;
+
+  // "Elisa y Pablo" and "E y P", with the y in a calmer italic than the script around it.
+  function couple(a = nameA, b = nameB) {
+    return `${esc(a)} <span class="y">y</span> ${esc(b)}`;
+  }
+
+  function monogram() {
+    return `<span class="mono">${couple(nameA[0], nameB[0])}</span>`;
+  }
 
   // One effect failing must never take the rest of the page with it. The error still surfaces
   // (asynchronously), so it shows in the console and in tests/ui-b.html.
@@ -128,6 +137,14 @@
       <path d="M3 26h42M10 30h28"/><path d="M14 26a10 10 0 0 1 20 0"/>
       <path d="M24 7v4M11 12l3 3M37 12l-3 3M6 20h3M39 20h3"/>
     </svg>`,
+    // A country coach, side on, for the bus stops.
+    bus: `<svg viewBox="0 0 64 40" ${LINE}>
+      <path d="M6 30V12c0-3 2-5 5-5h40c4 0 7 3 8 7l1 6v10z"/>
+      <path d="M6 30h54M11 12h9v8h-9zM24 12h9v8h-9zM37 12h9v8h-9zM50 12h4l3 8h-7z"/>
+      <circle cx="18" cy="31" r="4.5"/><circle cx="48" cy="31" r="4.5"/>
+      <path d="M6 24h3M57 24h3"/>
+    </svg>`,
+    moon: `<svg viewBox="0 0 40 40"><path d="M24 9.5a11 11 0 1 0 6.5 17 9 9 0 0 1-6.5-17z"/></svg>`,
     arrow: `<svg viewBox="0 0 24 24" ${LINE}><path d="M12 4v16M5 13l7 7 7-7"/></svg>`,
     out: `<svg viewBox="0 0 24 24" ${LINE}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`,
   };
@@ -234,40 +251,100 @@
     </svg>`;
   }
 
-  // An olive wreath, open at the top like the letterpress invitation on the moodboard. Leaves carry
-  // their order (--i), so they can grow in one by one after the names are written.
+  // Two translucent washes of one leaf, a little apart, the first edged darker where the pigment
+  // pools. Used for olive leaves in the wreath.
+  function wash(x, y, angle, len, width, tone) {
+    return leaf(x, y, angle, len, width, ` class="w1 ${tone}"`) + leaf(x + 0.8, y + 0.6, angle + 7, len * 0.9, width * 0.85, ` class="w2 ${tone}"`);
+  }
+
+  // The wreath in watercolour: olive, eucalyptus and gypsophila round an oval, open at the top.
+  // One turbulence filter makes every edge bleed; it is applied once and never animated. The
+  // "bloom" when the envelope opens is a mask growing over it (style.css), so iOS stays smooth.
   function wreath() {
     const cx = 160;
-    const cy = 136;
-    const rx = 128;
-    const ry = 118;
-    let branches = "";
-    let leaves = "";
-    let n = 0;
+    const cy = 138;
+    const rx = 126;
+    const ry = 116;
+    let stems = "";
+    let washes = "";
+    let florets = "";
     [1, -1].forEach((side) => {
       const point = (deg) => {
         const a = (deg * Math.PI) / 180;
         return [cx + side * rx * Math.cos(a), cy + ry * Math.sin(a)];
       };
-      const pts = [];
-      for (let deg = 96; deg <= 258; deg += 4) pts.push(point(deg));
-      branches += `<path d="M${pts.map((pt) => pt.map(r1).join(" ")).join("L")}"/>`;
-      for (let k = 0, deg = 100; deg <= 252; deg += 8, k++) {
-        const [x, y] = point(deg);
+      // Direction of growth: along the oval, away from the bottom.
+      const along = (deg) => {
         const a = (deg * Math.PI) / 180;
-        // Direction of growth: along the ellipse, away from the bottom.
-        let along = (Math.atan2(ry * Math.cos(a), -rx * Math.sin(a)) * 180) / Math.PI;
-        if (side < 0) along = 180 - along;
-        const len = 24 - k * 0.6;
-        leaves += leaf(x, y, along + (k % 2 ? 40 : -40) * side, len, 4.2, ` style="--i: ${n++}"`);
-        if (k === 5 || k === 12) {
-          leaves += `<ellipse cx="${r1(x - side * 6)}" cy="${r1(y + 4)}" rx="3.6" ry="4.6" class="fill" style="--i: ${n++}"/>`;
+        const d = (Math.atan2(ry * Math.cos(a), -rx * Math.sin(a)) * 180) / Math.PI;
+        return side > 0 ? d : 180 - d;
+      };
+      const pts = [];
+      for (let deg = 96; deg <= 262; deg += 4) pts.push(point(deg));
+      stems += `<path class="stem" d="M${pts.map((pt) => pt.map(r1).join(" ")).join("L")}"/>`;
+      for (let k = 0, deg = 101; deg <= 258; deg += 7.5, k++) {
+        const [x, y] = point(deg);
+        const dir = along(deg);
+        const scale = 1 - k * 0.022;
+        const kind = ["olive", "olive", "eucalyptus", "olive", "gypsophila"][k % 5];
+        if (kind === "olive") {
+          washes += wash(x, y, dir - 38 * side, 25 * scale, 5, "olive");
+          washes += wash(x, y, dir + 36 * side, 22 * scale, 4.6, "olive-2");
+        } else if (kind === "eucalyptus") {
+          [-1, 1].forEach((out) => {
+            const a = ((dir + 90 * out * side) * Math.PI) / 180;
+            const r = 8 * scale;
+            const ex = x + Math.cos(a) * (r + 2);
+            const ey = y + Math.sin(a) * (r + 2);
+            washes += `<circle class="w1 euca" cx="${r1(ex)}" cy="${r1(ey)}" r="${r1(r)}"/><circle class="w2 euca" cx="${r1(ex + 1.2)}" cy="${r1(ey + 1)}" r="${r1(r * 0.8)}"/>`;
+          });
+        } else {
+          // A spray of gypsophila: three hair-thin stems, each ending in a few white florets.
+          [-50, -15, 25].forEach((spread, j) => {
+            const a = ((dir + spread * side) * Math.PI) / 180;
+            const len = (20 + j * 4) * scale;
+            const ex = x + Math.cos(a) * len;
+            const ey = y + Math.sin(a) * len;
+            stems += `<path class="hair" d="M${r1(x)} ${r1(y)}L${r1(ex)} ${r1(ey)}"/>`;
+            florets += `<circle cx="${r1(ex)}" cy="${r1(ey)}" r="2.3"/><circle cx="${r1(ex + 3)}" cy="${r1(ey - 2)}" r="1.8"/><circle cx="${r1(ex - 2)}" cy="${r1(ey - 3)}" r="1.7"/>`;
+          });
         }
       }
+      // Two olives low on each side.
+      [124, 196].forEach((deg) => {
+        const [x, y] = point(deg);
+        washes += `<ellipse class="w1 fruit" cx="${r1(x + side * -7)}" cy="${r1(y + 5)}" rx="4" ry="5.2"/>`;
+      });
     });
-    return `<svg class="wreath" viewBox="0 0 320 270" aria-hidden="true" ${LINE}>
-      ${branches}<g class="leaves">${leaves}</g>
-      <path d="M150 252c-10-4-18 2-10 7 5 3 10-2 10-7zM170 252c10-4 18 2 10 7-5 3-10-2-10-7zM154 255c-3 6-6 9-10 12M166 255c3 6 6 9 10 12"/>
+    return `<svg class="wreath" viewBox="0 0 320 270" aria-hidden="true">
+      <defs>
+        <filter id="acuarela" x="-6%" y="-6%" width="112%" height="112%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7"/>
+          <feDisplacementMap in="SourceGraphic" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+      <g filter="url(#acuarela)">${stems}${washes}
+        <path class="ribbon" d="M150 252c-10-4-18 2-10 7 5 3 10-2 10-7zM170 252c10-4 18 2 10 7-5 3-10-2-10-7zM154 255c-3 6-6 9-10 12M166 255c3 6 6 9 10 12"/>
+      </g>
+      <g class="florets">${florets}</g>
+    </svg>`;
+  }
+
+  // The little olive sprig the tail of the "y" ends in.
+  const Y_SPRIG = `<svg class="y-sprig" viewBox="0 0 40 24" aria-hidden="true">
+    <path d="M38 4C28 8 16 14 3 21" fill="none" stroke="#5F7560" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M28 8c-3-5-9-6-12-5 3 3 8 5 12 5zM19 13c-1-6-6-8-9-8 1 4 5 7 9 8zM24 10c2 5 8 7 11 6-2-3-6-6-11-6zM14 16c2 5 7 7 10 6-2-3-6-6-10-6z" fill="#8FA48D" fill-opacity=".85" stroke="#5F7560" stroke-width=".6"/>
+    <ellipse cx="9" cy="20.5" rx="2.6" ry="3.2" fill="#6F846D"/>
+  </svg>`;
+
+  // The wax seal as a drawing: the tab icon and the stamp on a confirmed RSVP. Same gold as the seal.
+  function sealSvg(id) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+      <defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#F0DA9C"/><stop offset=".5" stop-color="#CFA954"/><stop offset="1" stop-color="#9C7A31"/></radialGradient></defs>
+      <path fill="url(#${id})" d="M32 2c6 0 9 3 14 4s9 5 11 10 5 9 5 16-3 11-5 16-6 9-11 11-8 3-14 3-10-2-15-4S8 52 6 47 2 38 2 32s2-11 4-16S12 7 17 5s9-3 15-3z"/>
+      <circle cx="32" cy="32" r="22" fill="none" stroke="#7A5A1E" stroke-opacity=".45" stroke-width="1.6"/>
+      <circle cx="32" cy="32" r="19.5" fill="none" stroke="#FFF3D0" stroke-opacity=".45" stroke-width="1"/>
+      <text x="32" y="38.5" text-anchor="middle" font-family="'Pinyon Script', 'Snell Roundhand', Georgia, serif" font-size="19" fill="#6E5220">${esc(nameA[0])}<tspan font-family="Fraunces, Georgia, serif" font-style="italic" font-size="12" dx="1.5" dy="-1">y</tspan><tspan dx="1.5" dy="1">${esc(nameB[0])}</tspan></text>
     </svg>`;
   }
 
@@ -310,9 +387,9 @@
           <p class="kicker">Nos casamos</p>
           <div class="wreath-wrap">
             ${wreath()}
-            <h1 class="names" id="nombres" tabindex="-1" aria-label="${esc(nameA)} y ${esc(nameB)}">
+            <h1 class="names" id="nombres" tabindex="-1" aria-label="${esc(coupleText)}">
               <span class="ink ink-1" aria-hidden="true">${esc(nameA)}</span>
-              <span class="ink ink-2 amp" aria-hidden="true">&amp;</span>
+              <span class="ink ink-2 amp" aria-hidden="true"><span class="y">y</span>${Y_SPRIG}</span>
               <span class="ink ink-3" aria-hidden="true">${esc(nameB)}</span>
             </h1>
           </div>
@@ -323,41 +400,75 @@
         <a class="btn" href="#confirmar">Confirmar asistencia</a>
       </div>
       <div class="land" aria-hidden="true">
-        ${stillLand()}
-        ${OLIVE_TREES.map(([left, bottom, width]) => `<svg class="tree" viewBox="0 0 60 52" style="left: ${left}%; bottom: ${bottom}%; width: ${width}rem">${TREE}</svg>`).join("")}
+        ${stillMarsh("tarde")}
+        ${SALT.map(([left, bottom, width]) => `<svg class="salt" viewBox="0 0 64 16" style="left: ${left}%; bottom: ${bottom}%; width: ${width}rem">${SALT_PILES}</svg>`).join("")}
         <canvas class="land-canvas"></canvas>
       </div>
+      <svg class="heron" viewBox="0 0 120 60" aria-hidden="true">${HERON}</svg>
       <a class="scroll-cue" href="#el-dia">Así será el día ${ART.arrow}</a>`;
   }
 
-  // An olive tree in watercolour: a twisted trunk and a silvery, uneven crown.
-  const TREE = `<path d="M29 52c1-6-3-9 0-16 2-4 6-5 4-10M31 36c3-3 8-3 10-7M27 40c-3-2-7-2-9-5" fill="none" stroke="#6E6450" stroke-width="2.4" stroke-linecap="round"/>
-    <ellipse cx="19" cy="20" rx="15" ry="10" fill="#8FA48D" fill-opacity=".72"/>
-    <ellipse cx="36" cy="15" rx="15" ry="11" fill="#A7BCA6" fill-opacity=".8"/>
-    <ellipse cx="29" cy="25" rx="21" ry="8" fill="#7F957D" fill-opacity=".6"/>
-    <ellipse cx="46" cy="24" rx="11" ry="8" fill="#9AB09A" fill-opacity=".75"/>
-    <path d="M6 22c6-10 20-14 30-10s20 8 18 16" fill="none" stroke="#6F846D" stroke-opacity=".45"/>`;
+  // A little egret, the white heron of the marsh, flying: neck tucked, legs trailing.
+  const HERON = `<g fill="#FBFAF5" stroke="#6F7D73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+      <path class="heron-wing far" d="M58 30C52 18 44 8 30 4c6 10 12 20 22 28z"/>
+      <path d="M34 32c10-6 26-8 40-4 6 2 10 6 12 10-14 2-34 2-46 0-4-1-7-3-6-6z"/>
+      <path d="M84 33c6-4 10-10 18-10 4 0 6 2 6 4-4 0-8 2-10 6-4 4-10 6-14 4z"/>
+      <path d="M108 26l11 1-11 2" fill="#C9A24E" stroke="#8C6E2E"/>
+      <path d="M36 36L8 40M37 37L9 43" fill="none"/>
+      <path class="heron-wing near" d="M62 31C60 18 56 6 44 0c2 12 4 24 10 34z"/>
+    </g>`;
 
-  // Where the trees stand on the hills: left %, bottom %, width in rem.
-  const OLIVE_TREES = [[4, 54, 3.4], [21, 60, 2.4], [63, 58, 2.8], [80, 50, 4], [93, 58, 2.2]];
+  // The salt piles of the old salinas, far off on the horizon: left %, width in rem.
+  // Salt from the old salinas: low, wide piles, warm white with a shaded side, on the earth wall
+  // of a salt pan. Two groups far off on the horizon, one nearer, so it reads as salt.
+  const SALT_PILES = `<path class="salt-wall" d="M0 12.5c12-1.2 40-1.4 64-0.4V16H0z"/>
+    <path class="salt-pile" d="M4 12.6C8 9.6 12 8 16 8s8 1.6 12 4.6z"/><path class="salt-shade" d="M16 8c4 0 8 1.6 12 4.6H18z"/>
+    <path class="salt-pile" d="M24 12.8C29 8.6 34 6.8 39 6.8s10 1.8 15 6z"/><path class="salt-shade" d="M39 6.8c5 0 10 1.8 15 6H41z"/>
+    <path class="salt-pile" d="M50 12.6c3-2 5-3 7.5-3s4.5 1 7 3z"/><path class="salt-shade" d="M57.5 9.6c2.5 0 4.5 1 7 3H58.5z"/>`;
 
-  // The countryside without animation: hills, a wheat field and still stalks. The canvas draws
-  // swaying wheat over it (land() below); with reduced motion or no canvas this is all there is.
-  function stillLand() {
-    let stalks = "";
-    for (let i = 0; i < 70; i++) {
-      const x = r1(3 + i * 5.7 + ((i * 37) % 5));
-      const h = 26 + ((i * 53) % 22);
-      const bend = ((i * 29) % 7) - 3;
-      stalks += `<path d="M${x} 162Q${x} ${162 - h / 2} ${r1(x + bend)} ${162 - h}"/><path class="ear" d="M${r1(x + bend)} ${162 - h}l${r1(bend * 0.3)} -9"/>`;
+  // Where the salt pans stand: left %, bottom % of the marsh, width in rem.
+  const SALT = [[14, 69.5, 2.6], [74, 69.5, 3], [30, 49, 5.2]];
+
+  // Colours of the marsh at three moments: afternoon (0), sunset (1) and night (2). The water is
+  // the sky upside down, a little deeper; the banks of samphire darken with the light.
+  const MARSH = [
+    { sky: [201, 217, 231], waterTop: [222, 231, 236], waterLow: [170, 194, 214], bank: [167, 188, 166], bankEdge: [110, 132, 109], far: [150, 164, 152], glint: [255, 255, 255], plant: [117, 134, 117] },
+    { sky: [236, 196, 160], waterTop: [245, 216, 178], waterLow: [206, 160, 136], bank: [154, 164, 130], bankEdge: [112, 112, 84], far: [146, 140, 118], glint: [255, 236, 190], plant: [104, 118, 96] },
+    { sky: [31, 43, 35], waterTop: [58, 74, 68], waterLow: [24, 36, 30], bank: [50, 64, 50], bankEdge: [30, 40, 32], far: [42, 54, 44], glint: [236, 240, 226], plant: [74, 92, 76] },
+  ];
+
+  function tone(phase, key) {
+    const i = Math.min(1, Math.floor(phase));
+    const f = phase - i;
+    return MARSH[i][key].map((c, n) => c + (MARSH[i + 1][key][n] - c) * f);
+  }
+
+  const rgba = (c, a = 1) => `rgba(${c.map(Math.round).join(",")}, ${a})`;
+
+  // The marsh without animation, for reduced motion, no canvas, or before the canvas starts:
+  // flat horizon, esteros (channels and sheets of water that mirror the sky) and samphire banks.
+  function stillMarsh(time) {
+    const i = time === "noche" ? 2 : 0;
+    const m = MARSH[i];
+    const id = `agua-${time}`;
+    let clumps = "";
+    for (let n = 0; n < 34; n++) {
+      const x = r1(4 + n * 11.5 + ((n * 37) % 7));
+      const y = r1(118 + ((n * 53) % 34));
+      const red = n % 5 === 2;
+      clumps += `<path stroke="${rgba(red ? [160, 97, 74] : m.plant, 0.85)}" d="M${x} ${y}l-3 -9M${x} ${y}l0 -11M${x} ${y}l3 -8M${x} ${y}l6 -6"/>`;
     }
-    return `<svg class="land-still" viewBox="0 0 400 160" preserveAspectRatio="none">
-      <path fill="#A7BCA6" fill-opacity=".55" d="M0 46C50 30 110 40 170 32S290 22 340 34 400 40 400 40V160H0z"/>
-      <path fill="#8FA48D" fill-opacity=".55" d="M0 70C60 56 120 66 190 58S320 50 400 62V160H0z"/>
-      <path fill="#E4D4A8" fill-opacity=".9" d="M0 92C80 84 160 96 240 88S360 82 400 90V160H0z"/>
-      <path fill="#CFB480" fill-opacity=".9" d="M0 116C90 108 180 120 270 112S370 108 400 114V160H0z"/>
-      <path fill="none" stroke="#758675" stroke-opacity=".35" vector-effect="non-scaling-stroke" d="M0 70C60 56 120 66 190 58S320 50 400 62"/>
-      <g class="still-wheat" fill="none" stroke="#A88C4E" stroke-opacity=".7" stroke-linecap="round" vector-effect="non-scaling-stroke">${stalks}</g>
+    return `<svg class="marsh-still" viewBox="0 0 400 160" preserveAspectRatio="none">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${rgba(m.waterTop)}"/><stop offset="1" stop-color="${rgba(m.waterLow)}"/></linearGradient></defs>
+      <rect x="0" y="48" width="400" height="112" fill="url(#${id})"/>
+      <path fill="${rgba(m.far)}" d="M0 46h60l20-1h90l30 1h200v4H0z"/>
+      <path fill="${rgba(m.bank, 0.92)}" d="M-5 62C60 60 120 63 170 61L176 65C120 67 60 66-5 66z"/>
+      <path fill="${rgba(m.bank, 0.92)}" d="M210 70C270 68 330 71 405 69V76C330 78 270 77 205 75z"/>
+      <path fill="${rgba(m.bank, 0.92)}" d="M-5 86C80 82 150 88 240 84L250 94C150 98 80 96-5 97z"/>
+      <path fill="${rgba(m.bank, 0.92)}" d="M120 112C220 106 310 112 405 108V128C300 132 220 130 110 126z"/>
+      <path fill="${rgba(m.bank, 0.92)}" d="M-5 130C90 124 200 132 405 128V160H-5z"/>
+      <g fill="none" stroke="${rgba(m.glint, 0.6)}" vector-effect="non-scaling-stroke"><path d="M40 55h18M230 57h26M300 80h16M30 75h22M180 102h24M60 118h20"/></g>
+      <g class="still-plants" fill="none" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke">${clumps}</g>
     </svg>`;
   }
 
@@ -368,7 +479,11 @@
       items.push(step(s, i));
       const next = W.schedule[i + 1];
       if (next && next.venue !== s.venue && W.transfer) {
-        items.push(`<li class="interlude"><span class="interlude-art" aria-hidden="true">${ART.car}</span><p>${esc(W.transfer)}</p></li>`);
+        const out = W.buses && W.buses.outbound;
+        items.push(`<li class="interlude"><span class="interlude-art" aria-hidden="true">${ART.car}</span><div>
+          <p>${esc(W.transfer)}</p>
+          ${out ? `<p class="pills"><span class="pill">Autobús a la finca: ${out.time ? `a las ${esc(out.time)}` : "hora por confirmar"}</span></p>` : ""}
+        </div></li>`);
       }
       if (i === sunsetAfter && W.sunset) {
         items.push(`<li class="sunset" id="ocaso">
@@ -377,7 +492,9 @@
         </li>`);
       }
     });
+    items.push(busesBack(), afterParty());
     return `${chapter("el-dia", capitalise(U.longDate(W.date).split(",")[0]) + ", " + U.shortDate(W.date), "El día", "De la iglesia a la finca, y de la tarde a la noche.", "trigo")}
+      ${U.timesNote(W.schedule) ? `<p class="note center times-note">${esc(U.timesNote(W.schedule))}</p>` : ""}
       <div class="day">
         <ol class="timeline" id="timeline">${items.join("")}</ol>
         <div class="sun-track" aria-hidden="true">
@@ -388,8 +505,39 @@
           </svg></span>
           <span class="moon-end"><svg viewBox="0 0 40 40"><path class="moon-disc" d="M24 9.5a11 11 0 1 0 6.5 17 9 9 0 0 1-6.5-17z"/></svg></span>
         </div>
+      </div>`;
+  }
+
+  // After the party: the buses back, a stop on the same line, with their times as pills.
+  function busesBack() {
+    const back = W.buses && W.buses.back;
+    if (!back) return "";
+    const from = venue(back.from);
+    return `<li class="bus-stop">
+      <span class="bus-wrap" aria-hidden="true">${ART.bus}</span>
+      <div class="step-card">
+        <p class="step-time">Vuelta</p>
+        <h3>Autobuses de vuelta</h3>
+        <p class="step-place">${from ? `De ${esc(from.name)} a` : "Hasta"} la ${esc(back.to)}${back.toNote ? ` <span class="tentative">· ${esc(back.toNote)}</span>` : ""}</p>
+        <ul class="pills" aria-label="Horarios de vuelta">${back.times.length
+          ? back.times.map((t) => `<li class="pill">${esc(t)}</li>`).join("")
+          : `<li class="pill pill-tbc">Horarios por confirmar</li>`}</ul>
       </div>
-      ${U.timesNote(W.schedule) ? `<p class="note center">${esc(U.timesNote(W.schedule))}</p>` : ""}`;
+    </li>`;
+  }
+
+  // The last stop: the candles are out and the line goes on, dotted, to a little piece of night sky.
+  function afterParty() {
+    const a = W.afterParty;
+    if (!a) return "";
+    return `<li class="afterparty">
+      <span class="after-mark" aria-hidden="true">${ART.moon}</span>
+      <div class="after-card">
+        <p class="after-lead">Y para los que aguantan: la fiesta sigue en <strong>${esc(a.name)}</strong></p>
+        <p class="after-address">${esc(a.address)}</p>
+        ${a.map ? external(a.map, "Abrir en Google Maps", "btn btn-night") : ""}
+      </div>
+    </li>`;
   }
 
   const STEP_ART = { "Llegada a la iglesia": ART.church, Ceremonia: ART.rings, "Cóctel": ART.cocktail, Cena: ART.table, Fiesta: ART.party };
@@ -399,7 +547,7 @@
     return `<li class="step">
       <span class="candle-wrap">${candle(CANDLE_HEIGHTS[i % CANDLE_HEIGHTS.length])}</span>
       <div class="step-card">
-        <p class="step-time">${s.time ? `${esc(s.time)}${s.note ? ` · ${esc(s.note)}` : ""}` : "Hora por confirmar"}</p>
+        <p class="step-time">${s.time ? `${esc(s.time)}${s.note ? ` <span class="tentative">· ${esc(s.note)}</span>` : ""}` : "Hora por confirmar"}</p>
         <h3>${esc(s.title)}</h3>
         ${v ? `<p class="step-place">${esc(v.name)}</p>` : ""}
         ${STEP_ART[s.title] ? `<span class="step-art" aria-hidden="true">${STEP_ART[s.title]}</span>` : ""}
@@ -415,11 +563,31 @@
       <p class="venue-when">${v.time ? `A las ${esc(v.time)}` : "Hora por confirmar"}</p>
       <p>${esc(v.address)}<br>${esc(v.town)}</p>
       ${v.parking ? `<p class="venue-parking"><span class="parking-sign" aria-hidden="true">P</span><span>${esc(v.parking)}</span></p>` : ""}
+      ${busMark(v)}
       ${external(v.mapsUrl, "Abrir en el mapa", "btn")}
     </article>`);
-    const road = W.transfer ? `<p class="road"><span class="road-art" aria-hidden="true">${ART.car}</span>${esc(W.transfer)}</p>` : "";
+    const road = `<div class="road">
+      <p class="road-ends" aria-hidden="true"><span>Iglesia</span><span>Finca</span></p>
+      <div class="road-track" aria-hidden="true"><span class="road-bus">${ART.bus}</span></div>
+      ${W.transfer ? `<p class="road-text">${esc(W.transfer)}</p>` : ""}
+    </div>`;
     return `${chapter("lugares", "Un mismo día, dos lugares", "Los lugares", "", "olivo")}
       <div class="venues">${cards.join(road)}</div>`;
+  }
+
+  // A bus-stop sign on the venue the buses leave from or go back from.
+  function busMark(v) {
+    const b = W.buses;
+    if (!b) return "";
+    const sign = `<span class="bus-sign" aria-hidden="true">${ART.bus}</span>`;
+    if (b.outbound && b.outbound.from === v.id) {
+      return `<p class="bus-mark">${sign}<span>Aquí sale el autobús a la finca · <strong>${b.outbound.time ? `a las ${esc(b.outbound.time)}` : "hora por confirmar"}</strong></span></p>`;
+    }
+    if (b.back && b.back.from === v.id) {
+      const times = b.back.times.length ? b.back.times.map(esc).join(" · ") : "por confirmar";
+      return `<p class="bus-mark">${sign}<span>Vuelta: <strong>${times}</strong>, hasta la ${esc(b.back.to)}${b.back.toNote ? ` (${esc(b.back.toNote)})` : ""}</span></p>`;
+    }
+    return "";
   }
 
   function travel() {
@@ -492,24 +660,29 @@
 
   function rsvp() {
     return `${chapter("confirmar", "Contad con nosotros", "Confirmar asistencia", `Nos ayudaría mucho que confirmarais antes del ${U.shortDate(W.rsvp.deadline)}.`, "olivo")}
-      <div class="rsvp-card" id="rsvp-slot">${UI.rsvpHtml()}</div>`;
+      <div class="rsvp-wrap">
+        <div class="rsvp-card" id="rsvp-slot">${UI.rsvpHtml()}</div>
+        <div class="rsvp-stamp" aria-hidden="true">${sealSvg("sello-confirmado")}</div>
+      </div>`;
   }
 
   function faq() {
     return `<div class="night-in" aria-hidden="true">${bouquet()}</div>
       ${chapter("preguntas", "Por si acaso", "Preguntas", "Lo que más nos vais a preguntar.")}
       <div class="faq">
-        ${W.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}
+        ${W.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}${f.see === "buses" ? ` <a href="#lugares">Ver los horarios del autobús</a>` : ""}</p></details>`).join("")}
       </div>`;
   }
 
   function closing() {
     return `<div class="closing-sky" aria-hidden="true">
+        ${stillMarsh("noche")}
         <svg class="closing-moon" viewBox="0 0 40 40"><path d="M24 9.5a11 11 0 1 0 6.5 17 9 9 0 0 1-6.5-17z"/></svg>
-        <div class="closing-candles is-lit">${candle(30)}${candle(42)}${candle(34)}</div>
+        <canvas class="night-canvas"></canvas>
       </div>
+      <div class="closing-candles is-lit" aria-hidden="true">${candle(30)}${candle(42)}${candle(34)}</div>
       <p class="closing-script">Os esperamos</p>
-      <p class="closing-names">${esc(nameA)} &amp; ${esc(nameB)}</p>
+      <p class="closing-names">${couple()}</p>
       <p>${esc(capitalise(U.longDate(W.date)))}<br>${esc(W.town)} · ${esc(W.region)}</p>
       <p>${external(U.whatsappLink(W.contact.whatsapp, `¡Hola, ${nameA} y ${nameB}! Tengo una duda sobre la boda: `), "¿Dudas? Escribidnos por WhatsApp", "btn btn-night")}</p>
       <p class="note">${esc(W.credits)}</p>
@@ -526,12 +699,18 @@
     document.getElementById("confirmar").innerHTML = rsvp();
     document.getElementById("preguntas").innerHTML = faq();
     document.getElementById("cierre").innerHTML = closing();
-    document.querySelector(".bar-mark").textContent = initials;
-    document.querySelectorAll(".seal-face").forEach((face) => { face.textContent = initials; });
-    document.querySelector(".envelope-names").textContent = `${nameA} & ${nameB}`;
+    document.querySelector(".bar-mark").innerHTML = monogram();
+    document.querySelectorAll(".seal-face").forEach((face) => { face.innerHTML = monogram(); });
+    document.querySelector(".envelope-names").innerHTML = couple();
     document.querySelector(".envelope-date").textContent = W.date.split("-").reverse().join(" · ");
     document.querySelector(".envelope-letter").insertAdjacentHTML("beforeend", plant("olivo", "envelope-sprig"));
-    document.title = `${nameA} & ${nameB} · Prototipo B`;
+    document.title = `${coupleText} · Prototipo B`;
+    // The tab's icon: the wax seal, drawn here so it carries the couple's initials from content.js.
+    const icon = document.createElement("link");
+    icon.rel = "icon";
+    icon.type = "image/svg+xml";
+    icon.href = `data:image/svg+xml,${encodeURIComponent(sealSvg("icono"))}`;
+    document.head.appendChild(icon);
   }
 
   // ---------- the envelope ----------
@@ -608,6 +787,8 @@
     Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, 1500))]).then(() => {
       names.classList.add("is-writing");
       root.classList.remove("ink-pending");
+      // Once, as the envelope opens: an egret crosses the sky over the marsh.
+      document.getElementById("inicio").classList.add("heron-go");
     });
   }
 
@@ -676,6 +857,14 @@
     }, { rootMargin: "0px 0px -40% 0px" });
     steps.forEach((s) => lights.observe(s));
 
+    // Past the last bus the candles are out: the night goes on somewhere else.
+    const late = list.querySelector(".afterparty");
+    if (late) {
+      new IntersectionObserver(([e]) => {
+        list.classList.toggle("is-late", e.boundingClientRect.top < window.innerHeight * 0.6);
+      }, { rootMargin: "0px 0px -40% 0px" }).observe(late);
+    }
+
     // With reduced motion the sun stays at the top of the margin and the moon waits at the bottom.
     if (still || !sunset) return;
 
@@ -709,33 +898,222 @@
     track.classList.add("is-live");
   }
 
-  // ---------- the countryside, in watercolour ----------
+  // ---------- the marsh, in watercolour ----------
 
-  // Wheat swaying in the wind over the still countryside. A gust travels along the field, so
-  // neighbouring stalks move together. Same rules as before: about 30 frames a second, at most
-  // twice the screen's pixels, and nothing while the hero is off screen or the tab is hidden.
-  function land() {
-    const hero = document.getElementById("inicio");
-    const canvas = hero.querySelector(".land-canvas");
+  // The same marsh on every visit: a small seeded generator instead of Math.random().
+  function seeded(seed) {
+    let n = seed;
+    return () => {
+      n = (n * 16807) % 2147483647;
+      return n / 2147483647;
+    };
+  }
+
+  function marshLayout(width, height, seed) {
+    const rand = seeded(seed);
+    const horizon = height * 0.3;
+    const deep = height - horizon;
+    const banks = [];
+    for (let k = 0; k < 5; k++) {
+      const top = horizon + deep * (0.1 + 0.82 * Math.pow(k / 4, 1.25));
+      const thick = deep * (0.04 + 0.05 * k);
+      const from = k === 4 ? -40 : rand() * width * 0.5 - width * 0.25;
+      const to = k === 4 ? width + 40 : from + width * (0.4 + rand() * 0.5);
+      const wave = 0.8 + rand() * 1.5;
+      const pts = [];
+      for (let x = from; x <= to; x += 8) {
+        const u = (x - from) / (to - from || 1);
+        // Rounded ends: the bank thins out to a point of mud at each side.
+        const taper = k === 4 ? 1 : Math.pow(Math.sin(Math.PI * u), 0.45);
+        const upper = top + Math.sin(x * 0.02 * wave + k) * (1 + k * 0.6) + (rand() - 0.5) * 1.2;
+        pts.push([x, upper + (1 - taper) * thick * 0.5, thick * taper]);
+      }
+      banks.push({ top, thick, pts, k });
+    }
+    const streaks = [];
+    for (let i = 0; i < 7; i++) {
+      streaks.push({ y: horizon + deep * (0.05 + rand() * 0.9), x: rand() * width * 0.6 - width * 0.1, w: width * (0.3 + rand() * 0.6), h: 1.5 + rand() * 3, light: rand() < 0.5 });
+    }
+    const clumps = [];
+    banks.slice(2).forEach((b) => {
+      const first = b.pts[0][0];
+      const span = b.pts[b.pts.length - 1][0] - first;
+      for (let x = first + span * 0.08; x < first + span * 0.92; x += 30 - b.k * 3 + rand() * 26) {
+        clumps.push({ x, y: b.top + b.thick * (0.3 + rand() * 0.45), size: 4 + b.k * 2.6 + rand() * 3, red: rand() < 0.22, phase: rand() * 6.28 });
+      }
+    });
+    const glints = [];
+    for (let i = 0; i < width / 14; i++) {
+      glints.push({ x: rand() * width, y: horizon + 3 + rand() * deep * 0.9, len: 6 + rand() * 16, phase: rand() * 6.28 });
+    }
+    const stars = [];
+    for (let i = 0; i < width / 18; i++) stars.push({ x: rand() * width, y: rand() * horizon * 0.92, r: 0.5 + rand() * 0.9 });
+    return { horizon, banks, clumps, glints, stars, streaks };
+  }
+
+  function drawMarsh(ctx, L, width, height, phase, t) {
+    const { horizon } = L;
+    ctx.clearRect(0, 0, width, height);
+    const glow = tone(phase, "glint");
+
+    // In the sky: the sun going down, then stars and the moon. Mirrored in the water below.
+    const sunA = phase <= 1 ? Math.max(0, (phase - 0.4) / 0.6) : Math.max(0, (1.6 - phase) / 0.6);
+    const nightA = Math.max(0, Math.min(1, (phase - 1.4) / 0.6));
+    const bodyX = width * 0.72;
+    const sunR = Math.max(8, horizon * 0.42);
+    const moonR = Math.max(9, horizon * 0.28);
+    if (nightA) {
+      ctx.fillStyle = rgba(glow, 0.8 * nightA);
+      L.stars.forEach((s) => {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * (0.8 + 0.3 * Math.sin(t * 0.002 + s.x)), 0, 6.283);
+        ctx.fill();
+      });
+      // A crescent moon: a pale disc with the night bitten out of it.
+      const moonY = horizon * 0.42;
+      ctx.fillStyle = rgba([246, 242, 230], nightA);
+      ctx.beginPath();
+      ctx.arc(bodyX, moonY, moonR, 0, 6.283);
+      ctx.fill();
+      ctx.fillStyle = rgba(tone(phase, "sky"));
+      ctx.beginPath();
+      ctx.arc(bodyX + moonR * 0.45, moonY - moonR * 0.2, moonR * 0.85, 0, 6.283);
+      ctx.fill();
+    }
+    if (sunA) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, width, horizon);
+      ctx.clip();
+      ctx.fillStyle = rgba([232, 160, 96], 0.85 * sunA);
+      ctx.beginPath();
+      ctx.arc(bodyX, horizon + sunR * 0.35, sunR, 0, 6.283);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // The water: the sky upside down.
+    const water = ctx.createLinearGradient(0, horizon, 0, height);
+    water.addColorStop(0, rgba(tone(phase, "waterTop")));
+    water.addColorStop(1, rgba(tone(phase, "waterLow")));
+    ctx.fillStyle = water;
+    ctx.fillRect(0, horizon, width, height - horizon);
+
+    // The sun's or the moon's path on the water: short strokes that wobble with the ripples.
+    const pathA = Math.max(sunA * 0.8, nightA * 0.55);
+    if (pathA) {
+      const colour = sunA > nightA ? [240, 176, 112] : [236, 240, 226];
+      const r = sunA > nightA ? sunR : moonR;
+      for (let y = horizon + 2; y < height; y += 4) {
+        const f = (y - horizon) / (height - horizon);
+        const w = r * (1.2 - f * 0.6) * (0.7 + 0.3 * Math.sin(t * 0.003 + y * 0.4));
+        ctx.strokeStyle = rgba(colour, pathA * (1 - f * 0.7));
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        const dx = Math.sin(t * 0.0021 + y * 0.25) * 3;
+        ctx.moveTo(bodyX - w / 2 + dx, y);
+        ctx.lineTo(bodyX + w / 2 + dx, y);
+        ctx.stroke();
+      }
+    }
+
+    // Streaks in the water, lighter and darker, the way a wash dries unevenly.
+    const low = tone(phase, "waterLow");
+    L.streaks.forEach((st) => {
+      ctx.fillStyle = st.light ? rgba(glow, 0.14) : rgba(low.map((c) => c * 0.85), 0.16);
+      ctx.fillRect(st.x, st.y, st.w, st.h);
+    });
+
+    // Glints of light on the esteros, coming and going.
+    L.glints.forEach((g) => {
+      const a = 0.15 + 0.45 * Math.max(0, Math.sin(t * 0.0013 + g.phase));
+      ctx.strokeStyle = rgba(glow, a);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(g.x, g.y);
+      ctx.lineTo(g.x + g.len, g.y);
+      ctx.stroke();
+    });
+
+    // The far shore, flat and hazy.
+    ctx.fillStyle = rgba(tone(phase, "far"), 0.55);
+    ctx.fillRect(0, horizon - 2, width, 3);
+    ctx.fillStyle = rgba(tone(phase, "far"), 0.25);
+    ctx.fillRect(0, horizon - 4, width, 2);
+
+    // Banks of marsh, wider as they come closer, edged darker like a watercolour wash.
+    const bank = tone(phase, "bank");
+    const edge = tone(phase, "bankEdge");
+    const shade = low.map((c) => c * 0.8);
+    const light = bank.map((c) => c + (255 - c) * 0.25);
+    L.banks.forEach((b) => {
+      const outline = (lift, grow) => {
+        ctx.beginPath();
+        b.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y - lift) : ctx.moveTo(x, y - lift)));
+        for (let i = b.pts.length - 1; i >= 0; i--) ctx.lineTo(b.pts[i][0], b.pts[i][1] + b.pts[i][2] * grow - lift);
+        ctx.closePath();
+      };
+      // Its reflection: a darker band of water just below.
+      ctx.save();
+      ctx.translate(0, b.thick * 0.55);
+      outline(0, 0.7);
+      ctx.fillStyle = rgba(shade, 0.22);
+      ctx.fill();
+      ctx.restore();
+      // Two washes, the second lighter and a touch higher, then the pigment edge on top.
+      outline(0, 1);
+      ctx.fillStyle = rgba(bank, 0.9);
+      ctx.fill();
+      outline(1.5, 0.6);
+      ctx.fillStyle = rgba(light, 0.35);
+      ctx.fill();
+      ctx.beginPath();
+      b.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.strokeStyle = rgba(edge, 0.4);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    // Samphire: little jointed stems, sage with a few reddish ones, rocking in the breeze.
+    const plant = tone(phase, "plant");
+    const red = [160, 97, 74].map((c, i) => c + (plant[i] - c) * Math.max(0, phase - 1));
+    ctx.lineCap = "round";
+    L.clumps.forEach((c) => {
+      const sway = 0.07 * Math.sin(t * 0.0016 + c.x * 0.03) + 0.02 * Math.sin(t * 0.004 + c.phase);
+      // A soft mat under the stems, as samphire grows.
+      ctx.fillStyle = rgba(c.red ? red : plant, 0.28);
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, c.size * 0.9, c.size * 0.28, 0, 0, 6.283);
+      ctx.fill();
+      ctx.strokeStyle = rgba(c.red ? red : plant, 0.9);
+      ctx.lineWidth = 1.6;
+      for (let s = -3; s <= 3; s++) {
+        const a = s * 0.3 + sway;
+        const len = c.size * (0.9 - Math.abs(s) * 0.12);
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y);
+        // Two joints per stem, the samphire's segments.
+        const x1 = c.x + Math.sin(a) * len * 0.5;
+        const y1 = c.y - Math.cos(a) * len * 0.5;
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x1 + Math.sin(a * 1.4) * len * 0.5, y1 - Math.cos(a * 1.4) * len * 0.5);
+        ctx.stroke();
+      }
+    });
+  }
+
+  // One marsh canvas: its own layout, ~30 frames a second, at most twice the screen's pixels, and
+  // nothing while it is off screen or the tab is hidden. phase() says what time of day it shows.
+  function marsh(canvas, phase, seed, onStart) {
     if (still || !canvas || !canvas.getContext || !("IntersectionObserver" in window)) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
     let width = 0;
     let height = 0;
-    let stalks = [];
+    let layout = null;
     let frame = 0;
     let last = 0;
     let visible = false;
-
-    // The same field on every visit: a small seeded generator instead of Math.random().
-    function seeded(seed) {
-      let n = seed;
-      return () => {
-        n = (n * 16807) % 2147483647;
-        return n / 2147483647;
-      };
-    }
 
     function resize() {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -744,51 +1122,15 @@
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const rand = seeded(19062027);
-      stalks = [];
-      // A back row, shorter and paler, then the front row.
-      [[0.8, 0.16, 0.26, 0.5, 7], [1.02, 0.3, 0.46, 0.85, 5]].forEach(([base, min, max, alpha, gap]) => {
-        for (let x = -4; x < width + 8; x += gap) {
-          stalks.push({
-            x: x + rand() * gap,
-            base: height * base + rand() * 6,
-            len: height * (min + rand() * (max - min)),
-            alpha,
-            phase: rand() * 6.28,
-          });
-        }
-      });
-      if (!visible) draw(performance.now());
-    }
-
-    function draw(t) {
-      ctx.clearRect(0, 0, width, height);
-      ctx.lineCap = "round";
-      stalks.forEach((s) => {
-        const sway = 0.09 * Math.sin(t * 0.0011 - s.x * 0.011) + 0.025 * Math.sin(t * 0.0029 + s.phase);
-        const tipX = s.x + Math.sin(sway) * s.len;
-        const tipY = s.base - Math.cos(sway) * s.len;
-        ctx.strokeStyle = `rgba(168, 140, 78, ${s.alpha * 0.8})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(s.x, s.base);
-        ctx.quadraticCurveTo(s.x, s.base - s.len * 0.5, tipX, tipY);
-        ctx.stroke();
-        // The ear: a short, thick stroke continuing the stalk.
-        ctx.strokeStyle = `rgba(184, 150, 82, ${s.alpha})`;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(tipX, tipY);
-        ctx.lineTo(tipX + Math.sin(sway * 1.3) * s.len * 0.2, tipY - Math.cos(sway * 1.3) * s.len * 0.2);
-        ctx.stroke();
-      });
+      layout = marshLayout(width, height, seed);
+      if (!visible) drawMarsh(ctx, layout, width, height, phase(), performance.now());
     }
 
     function loop(t) {
       frame = requestAnimationFrame(loop);
       if (t - last < 33) return;
       last = t;
-      draw(t);
+      drawMarsh(ctx, layout, width, height, phase(), t);
     }
 
     function run(on) {
@@ -801,13 +1143,46 @@
     }
 
     resize();
-    hero.classList.add("land-live");
+    onStart();
     window.addEventListener("resize", debounce(resize, 150));
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       run(visible && !document.hidden);
     }).observe(canvas);
     document.addEventListener("visibilitychange", () => run(visible && !document.hidden));
+  }
+
+  // The hero's marsh follows the page's sky: as the guest scrolls the first screen away, the
+  // afternoon turns to sunset (in the sky, through --warm, and in the water). The closing's is night.
+  function marshes() {
+    const hero = document.getElementById("inicio");
+    let heroPhase = 0;
+    function onScroll() {
+      heroPhase = Math.max(0, Math.min(1, window.scrollY / (hero.offsetHeight || 1)));
+      hero.style.setProperty("--warm", heroPhase.toFixed(3));
+    }
+    if (!still) {
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+    marsh(hero.querySelector(".land-canvas"), () => heroPhase, 13062027, () => hero.classList.add("land-live"));
+    const night = document.querySelector(".closing-sky");
+    marsh(night.querySelector(".night-canvas"), () => 2, 19062027, () => night.classList.add("marsh-live"));
+  }
+
+  // ---------- the bus on its way to the finca, once ----------
+
+  function road() {
+    const track = document.querySelector(".road-track");
+    if (still || !track || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      const bus = track.querySelector(".road-bus");
+      track.style.setProperty("--travel", `${track.clientWidth - bus.offsetWidth}px`);
+      track.classList.add("go");
+      io.disconnect();
+    }, { threshold: 0.6 });
+    io.observe(track);
   }
 
   // ---------- a few gypsophila florets drifting down ----------
@@ -889,7 +1264,7 @@
 
   // ---------- start ----------
 
-  UI.setup({ rsvpHref: "#confirmar", giftsHref: "#regalos", coupleHref: null, photo: [480, 360], onGuestChange: guestChanged });
+  UI.setup({ rsvpHref: "#confirmar", giftsHref: "#regalos", coupleHref: null, photo: [480, 360], busHref: "#lugares", onGuestChange: guestChanged });
   safe(render);
   try {
     envelope();
@@ -903,7 +1278,8 @@
   safe(nav);
   safe(mood);
   safe(timeline);
-  safe(land);
+  safe(marshes);
+  safe(road);
   safe(florets);
   safe(tabs);
   safe(giftList);

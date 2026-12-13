@@ -43,6 +43,20 @@ window.WEDDING = {
   // Sunset in El Puerto on 19 June 2027 (rounded). Prototype B's sun clock marks it.
   sunset: "21:45",
 
+  // Buses (2026-12-13): one from the church to the finca after the mass, and several back at the end
+  // of the night. Times still unknown: null and [] show "por confirmar". Prototype A ignores these.
+  buses: {
+    outbound: { from: "iglesia", to: "dehesa", time: null },
+    back: { from: "dehesa", times: [], to: "Plaza de toros de El Puerto", toNote: "en principio" },
+  },
+
+  // For those who keep going after the finca.
+  afterParty: {
+    name: "Guateque",
+    address: "Bajada del Castillo, El Puerto de Santa María",
+    map: "https://www.google.com/maps/search/?api=1&query=Guateque+Bajada+del+Castillo+El+Puerto+de+Santa+Mar%C3%ADa",
+  },
+
   travel: [
     {
       from: "Desde Madrid",
@@ -316,7 +330,8 @@ window.WEDDING = {
     { q: "¿Cuál es el código de vestimenta?", a: "Formal de verano. Hará calor por la tarde y la celebración es en una finca: si lleváis tacón, mejor ancho." },
     { q: "¿Qué tiempo hará?", a: "En junio, El Puerto ronda los 27 °C de día y los 18 °C de noche. El 19 de junio el sol se pone hacia las 21:45." },
     { q: "¿Dónde aparco?", a: "En la iglesia, en el aparcamiento de la plaza de Elías Ahuja, a unos 6 minutos andando. La finca tiene aparcamiento propio." },
-    { q: "¿Habrá autobús?", a: "Sí. Cuando confirmes, dinos si lo necesitas solo para ir, para ir y volver o solo para volver. Las paradas y los horarios los avisaremos más adelante." },
+    // see: "buses" lets a prototype link the answer to its bus times (B does; A shows the text).
+    { q: "¿Habrá autobús?", a: "Sí. Uno sale de la iglesia hacia la finca después de la misa, y a la vuelta hay varios que dejan en la Plaza de toros de El Puerto (en principio). Las horas las pondremos en cuanto las tengamos. Cuando confirmes, dinos si lo necesitas solo para ir, para ir y volver o solo para volver.", see: "buses" },
     { q: "¿Puedo llevar acompañante?", a: "En la invitación pone quién está invitado. Cada persona confirma por su cuenta; si tenéis dudas, escribidnos sin problema." },
     { q: "¿Y los niños, o alguien sin móvil?", a: "Quien venga con ellos confirma por ellos: en el formulario hay un hueco para sus nombres y sus alergias." },
     { q: "¿Qué os regalamos?", a: "Lo que más nos ilusiona es que vengáis. Si además queréis tener un detalle, tenéis la lista de bodas." },

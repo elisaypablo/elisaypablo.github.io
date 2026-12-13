@@ -1,5 +1,6 @@
 /* Prototype B · Relato: the wedding day from the afternoon to the night, in the couple's moodboard.
-   Countryside and cotton paper: powder blue, sage, wheat and terracotta, ink botanicals, candles. */
+   Cotton paper, ink botanicals and candles over the marsh of El Puerto: powder blue, sage, wheat
+   and terracotta. */
 
 :root {
   /* The moodboard's palette, and darker shades of it for text and buttons (WCAG AA on cream). */
@@ -164,6 +165,13 @@ p {
   color: var(--wheat-ink);
 }
 
+/* The "y" between the names and the initials: Fraunces italic, quieter than the script around it. */
+.y {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
 /* ---------- buttons and links ---------- */
 
 .btn {
@@ -322,6 +330,10 @@ p {
   color: var(--ink-names);
 }
 
+.envelope-names .y {
+  font-size: 0.6em;
+}
+
 .envelope-date {
   font-family: var(--serif);
   font-size: 1rem;
@@ -438,9 +450,15 @@ p {
     0 4px 10px rgba(60, 45, 15, 0.35);
   color: #6E5220;
   font-family: var(--script);
-  font-size: 2.1rem;
+  font-size: 1.75rem;
   line-height: 1;
+  white-space: nowrap;
   text-shadow: 0 1px 0 rgba(255, 244, 210, 0.75), 0 -1px 0 rgba(90, 65, 20, 0.35);
+}
+
+.seal-face .y {
+  margin: 0 0.08em;
+  font-size: 0.6em;
 }
 
 .is-breaking .seal-left {
@@ -514,10 +532,11 @@ p {
   border-radius: 50%;
   color: inherit;
   font-family: var(--serif);
-  font-size: 0.95rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   line-height: 1;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -635,6 +654,7 @@ p {
 /* ---------- hero: the names in an olive wreath, over a watercolour countryside ---------- */
 
 .hero {
+  --warm: 0;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -644,6 +664,17 @@ p {
   overflow: hidden;
   background: linear-gradient(to bottom, #C9D9E7 0%, #DCE6EC 35%, #EEF0E8 62%, #F3EEDF 100%);
   text-align: center;
+}
+
+/* The sunset, coming in as the first screen scrolls away (app.js sets --warm from 0 to 1). The
+   marsh's water reflects the same light. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #D9C2B4 0%, #EBC9A4 45%, #F3DDB8 70%, #F6E8CC 100%);
+  opacity: var(--warm);
+  pointer-events: none;
 }
 
 .hero-text {
@@ -678,22 +709,82 @@ p {
 
 .wreath {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -4% -3% -2%;
+  width: 106%;
+  height: 106%;
   overflow: visible;
-  color: var(--sage);
 }
 
-.wreath .fill {
-  fill: currentColor;
-  fill-opacity: 0.4;
+/* Watercolour washes: two translucent tones per leaf, the first edged where the pigment pools. */
+.wreath .w1,
+.wreath .w2 {
+  stroke-linejoin: round;
 }
 
-.wreath .leaves path {
-  fill: rgba(167, 188, 166, 0.35);
+.wreath .w1 {
+  stroke-width: 0.9;
 }
 
+.wreath .w2 {
+  stroke: none;
+}
+
+.wreath .olive.w1 {
+  fill: rgba(127, 151, 125, 0.55);
+  stroke: rgba(84, 106, 85, 0.45);
+}
+
+.wreath .olive.w2 {
+  fill: rgba(167, 188, 166, 0.55);
+}
+
+.wreath .olive-2.w1 {
+  fill: rgba(150, 170, 140, 0.5);
+  stroke: rgba(95, 117, 96, 0.4);
+}
+
+.wreath .olive-2.w2 {
+  fill: rgba(196, 210, 186, 0.6);
+}
+
+.wreath .euca.w1 {
+  fill: rgba(128, 160, 156, 0.5);
+  stroke: rgba(84, 116, 112, 0.45);
+}
+
+.wreath .euca.w2 {
+  fill: rgba(185, 205, 224, 0.55);
+}
+
+.wreath .fruit {
+  fill: rgba(95, 117, 96, 0.75);
+  stroke: rgba(60, 76, 60, 0.4);
+}
+
+.wreath .stem {
+  fill: none;
+  stroke: rgba(115, 120, 92, 0.7);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.wreath .hair {
+  fill: none;
+  stroke: rgba(130, 140, 120, 0.6);
+  stroke-width: 0.8;
+}
+
+.wreath .ribbon {
+  fill: rgba(207, 180, 128, 0.35);
+  stroke: rgba(150, 120, 60, 0.6);
+  stroke-width: 1;
+}
+
+.wreath .florets circle {
+  fill: #FFFFFF;
+  stroke: rgba(150, 160, 145, 0.75);
+  stroke-width: 0.6;
+}
 .names {
   position: relative;
   display: flex;
@@ -709,10 +800,21 @@ p {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 -1px 0 rgba(43, 58, 46, 0.12);
 }
 
+/* The "y" between the names, its tail ending in a little olive sprig. */
 .names .amp {
-  margin: -0.12em 0 -0.1em;
-  font-size: 0.7em;
+  position: relative;
+  margin: -0.14em 0 0.06em;
+  font-size: 0.62em;
   color: var(--wheat-ink);
+}
+
+.y-sprig {
+  position: absolute;
+  bottom: 0.02em;
+  left: 0.02em;
+  width: 0.62em;
+  height: auto;
+  transform: rotate(-6deg);
 }
 
 /* Room for the script's flourishes, which the ink mask would otherwise cut. */
@@ -761,28 +863,39 @@ p {
   }
 }
 
-/* The wreath's leaves grow in, from the bottom up, while the names are written. */
-.ink-pending .wreath .leaves > *,
-.wreath-wrap:has(.is-writing) .wreath .leaves > * {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: 0 50%;
-  animation: leaf-in 0.45s ease-out both;
-  animation-delay: calc(0.4s + var(--i) * 45ms);
+/* The wreath blooms like wet paint when the envelope opens: a soft-edged mask spreads out from
+   behind the names. Only the mask moves; the watercolour filter is drawn once. */
+@supports ((mask-image: radial-gradient(#000, #000)) or (-webkit-mask-image: radial-gradient(#000, #000))) {
+  .ink-pending .wreath,
+  .wreath-wrap:has(.is-writing) .wreath {
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 50% 50%;
+    mask-position: 50% 50%;
+    -webkit-mask-size: 0% 0%;
+    mask-size: 0% 0%;
+  }
+
+  .wreath-wrap:has(.is-writing) .wreath {
+    animation: bloom 2.4s cubic-bezier(0.3, 0.55, 0.3, 1) 0.6s both;
+  }
 }
 
-.ink-pending .wreath .leaves > * {
-  animation-play-state: paused;
-}
-
-@keyframes leaf-in {
+@keyframes bloom {
   from {
-    opacity: 0;
-    scale: 0.4;
+    -webkit-mask-size: 0% 0%;
+    mask-size: 0% 0%;
+    opacity: 0.4;
+  }
+  45% {
+    opacity: 1;
   }
   to {
+    -webkit-mask-size: 300% 300%;
+    mask-size: 300% 300%;
     opacity: 1;
-    scale: 1;
   }
 }
 
@@ -807,15 +920,17 @@ p {
   color: var(--ink);
 }
 
-/* The countryside: watercolour hills and wheat (SVG), olive trees, and the swaying wheat (canvas). */
+/* The marsh of Los Toruños and the río San Pedro: still SVG underneath, the canvas on top. */
 .land {
   position: relative;
+  z-index: 1;
   flex: none;
-  height: clamp(9rem, 26vh, 15rem);
+  height: clamp(8.5rem, 24vh, 14rem);
 }
 
-.land-still,
-.land-canvas {
+.marsh-still,
+.land-canvas,
+.night-canvas {
   position: absolute;
   top: 0;
   left: 0;
@@ -823,36 +938,107 @@ p {
   height: 100%;
 }
 
-.land-canvas {
+.land-canvas,
+.night-canvas {
   z-index: 1;
 }
 
-/* Once the canvas is drawing the wheat, the still stalks step aside. */
-.hero.land-live .still-wheat {
-  display: none;
+/* Once a canvas is drawing, the still drawing under it steps aside. */
+.hero.land-live .land .marsh-still,
+.marsh-live .marsh-still {
+  visibility: hidden;
 }
 
-.still-wheat path {
-  stroke-width: 1;
-}
-
-.still-wheat .ear {
-  stroke-width: 3;
-  stroke: #B89652;
-}
-
-.tree {
+/* Salt from the old salinas, white on the far horizon. */
+.salt {
   position: absolute;
+  z-index: 2;
   height: auto;
-  overflow: visible;
   transform: translateX(-50%);
 }
 
+.salt .salt-wall {
+  fill: #B3A68A;
+}
+
+.salt .salt-pile {
+  fill: #FBF6EA;
+  stroke: rgba(176, 160, 128, 0.55);
+  stroke-width: 0.5;
+}
+
+.salt .salt-shade {
+  fill: #E2D8C4;
+}
+
 @media (min-width: 64rem) {
-  .tree {
-    scale: 1.7;
+  .salt {
+    scale: 1.5;
     transform-origin: 50% 100%;
   }
+}
+
+/* The egret: crosses the sky once when the envelope opens, never with reduced motion. */
+.heron {
+  position: absolute;
+  z-index: 1;
+  top: 16%;
+  left: 0;
+  width: 4.5rem;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-6rem);
+}
+
+.hero.heron-go .heron {
+  animation: heron-cross 12s linear 1.2s forwards;
+}
+
+.heron-wing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.hero.heron-go .heron-wing {
+  animation: flap 0.75s ease-in-out infinite alternate;
+}
+
+.heron-wing.far {
+  animation-delay: -0.1s;
+}
+
+@keyframes heron-cross {
+  0% {
+    opacity: 0;
+    transform: translate(-6rem, 0);
+  }
+  6% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(50vw, -1.2rem);
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(100vw + 2rem), 0.6rem);
+  }
+}
+
+@keyframes flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.35);
+  }
+}
+
+.still .heron {
+  display: none;
 }
 
 .scroll-cue {
@@ -952,14 +1138,37 @@ p {
   position: relative;
 }
 
-/* A thin sage line down the day, the candles standing along it. */
-.timeline::before {
+/* A thin sage line down the day, the candles standing along it. Each item draws its own piece,
+   so the line can turn dotted for the last stretch, after the buses. */
+.timeline > li {
+  position: relative;
+}
+
+.timeline > li::before {
   content: "";
   position: absolute;
-  top: 1rem;
+  top: 0;
   bottom: 0;
-  left: 2.15rem;
+  left: -2.1rem;
   border-left: 1.5px solid var(--sage-light);
+}
+
+.timeline > li:first-child::before {
+  top: 1rem;
+}
+
+.timeline > .sunset::before {
+  left: 2.15rem;
+}
+
+.timeline > .afterparty::before {
+  bottom: auto;
+  height: 1.2rem;
+  border-left: 2px dotted var(--sage);
+}
+
+.interlude {
+  position: relative;
 }
 
 .timeline {
@@ -1054,6 +1263,15 @@ p {
   animation: flicker 2.8s ease-in-out infinite alternate;
 }
 
+/* By the last bus the candles are out. */
+.timeline.is-late .c-fire {
+  opacity: 0;
+}
+
+.timeline.is-late .is-lit .candle {
+  filter: none;
+}
+
 @keyframes flicker {
   0% {
     transform: rotate(-2deg) scaleY(1);
@@ -1078,12 +1296,31 @@ p {
   color: var(--wheat-ink);
 }
 
-.step h3 {
+.step h3,
+.bus-stop h3 {
   margin: 0.05rem 0 0.1rem;
   font-family: var(--serif);
   font-size: 1.85rem;
   font-weight: 600;
   line-height: 1.15;
+}
+
+/* A tentative time or place ("en principio"): the small capitals of the times, wherever it sits. */
+.tentative {
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wheat-ink);
+}
+
+.step-time .tentative {
+  font-size: inherit;
+}
+
+.times-note {
+  margin: -1rem auto 2rem;
 }
 
 .step-place {
@@ -1110,6 +1347,118 @@ p {
 
 .interlude p {
   margin: 0;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.15rem 0.8rem;
+  border: 1px solid var(--sage);
+  /* Rounded, not a capsule: a long pill that wraps to two lines still looks tidy. */
+  border-radius: 0.9rem;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1rem;
+  font-style: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.pill-tbc {
+  border-style: dashed;
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+/* The bus stop on the line: a coach in a round sign where the candles were. */
+.bus-stop {
+  position: relative;
+  padding: 0.35rem 0 2.25rem;
+}
+
+.bus-wrap {
+  position: absolute;
+  top: 0.1rem;
+  left: -3.35rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1.5px solid var(--sage-deep);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--sage-deep);
+}
+
+.bus-wrap svg {
+  width: 1.7rem;
+}
+
+/* Guateque: a little piece of night sky at the end of the line. */
+.afterparty {
+  position: relative;
+  padding: 1.2rem 0 0.5rem;
+}
+
+.after-mark {
+  position: absolute;
+  top: 1.1rem;
+  left: -2.95rem;
+  width: 1.7rem;
+  fill: var(--wheat);
+}
+
+.after-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem 1.1rem 1.2rem;
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 80% 0%, #2E4034 0%, var(--night) 70%);
+  color: var(--night-ink);
+}
+
+/* A handful of stars, as shadows of one dot. */
+.after-card::before {
+  content: "";
+  position: absolute;
+  top: 0.6rem;
+  left: 40%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  box-shadow:
+    -6rem 0.4rem 0 #F3EEE2, -3rem 1.6rem 0 #C7D2C6, 1rem 0.2rem 0 #F3EEE2, 4rem 1.2rem 0 #C7D2C6,
+    7rem 0.3rem 0 #F3EEE2, 9rem 2rem 0 #C7D2C6, -8rem 2.4rem 0 #C7D2C6;
+}
+
+.after-lead {
+  position: relative;
+  margin: 0 0 0.35rem;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+.after-lead strong {
+  color: var(--wheat);
+}
+
+.after-address {
+  position: relative;
+  color: var(--night-ink-2);
+}
+
+.after-card .btn {
+  position: relative;
 }
 
 .interlude-art {
@@ -1319,21 +1668,81 @@ p {
   line-height: 1;
 }
 
+/* Between the cards: a dotted road the bus drives along once, from the church to the finca. */
 .road {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
+  display: grid;
+  gap: 0.3rem;
   margin: 0;
   padding: 0.25rem 0.5rem;
+  color: var(--ink-2);
+}
+.road-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 1rem;
   font-style: italic;
   color: var(--ink-2);
 }
 
-.road-art {
-  flex: none;
-  width: 3.25rem;
+.road-track {
+  position: relative;
+  height: 2.7rem;
+  background: radial-gradient(circle, var(--sage) 1.4px, transparent 1.8px) 0 85% / 0.7rem 0.7rem repeat-x;
+}
+
+.road-bus {
+  position: absolute;
+  bottom: 0.35rem;
+  left: 0;
+  width: 3.4rem;
   color: var(--sage-deep);
+  transform: translateX(0);
+  transition: transform 4.5s cubic-bezier(0.45, 0.05, 0.4, 1);
+}
+
+.road-track.go .road-bus {
+  transform: translateX(var(--travel, 0));
+}
+
+.still .road-bus {
+  left: calc(50% - 1.7rem);
+}
+
+.road-text {
+  margin: 0;
+  font-style: italic;
+  text-align: center;
+}
+
+/* The bus-stop sign on a venue card. */
+.bus-mark {
+  display: flex;
+  gap: 0.65rem;
+  max-width: 26rem;
+  margin: 0 auto 1.25rem;
+  text-align: left;
+  color: var(--ink-2);
+}
+
+.bus-sign {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-top: 0.05rem;
+  border-radius: 50%;
+  background: var(--sage-deep);
+  color: #FFFFFF;
+}
+
+.bus-sign svg {
+  width: 1.35rem;
+}
+
+.bus-hint {
+  margin: -0.25rem 0 0.5rem;
 }
 
 @media (min-width: 56rem) {
@@ -1353,8 +1762,7 @@ p {
   }
 
   .road {
-    flex-direction: column;
-    text-align: center;
+    align-content: center;
   }
 }
 
@@ -2153,6 +2561,30 @@ label.choice:has(input:checked) {
   font-style: italic;
 }
 
+/* The seal stamped on the card once the guest has confirmed. */
+.rsvp-wrap {
+  position: relative;
+  max-width: 36rem;
+}
+
+.rsvp-stamp {
+  position: absolute;
+  z-index: 2;
+  top: -1.6rem;
+  right: 0.5rem;
+  width: 5.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(-14deg) scale(1.25);
+  transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  filter: drop-shadow(0 3px 4px rgba(60, 45, 15, 0.3));
+}
+
+.rsvp-wrap:has(#rsvp-done:not([hidden])) .rsvp-stamp {
+  opacity: 1;
+  transform: rotate(-14deg) scale(1);
+}
+
 .rsvp-card {
   max-width: 36rem;
   padding: 1.1rem 0.85rem;
@@ -2310,27 +2742,20 @@ label.choice:has(input:checked) {
 
 .closing-sky {
   position: relative;
-  height: 7rem;
+  height: 9rem;
+  margin: -2rem -1rem 1rem;
 }
 
+.closing-sky .marsh-still {
+  top: auto;
+  bottom: 0;
+  height: 70%;
+}
 /* A few stars, drawn as shadows of one dot. */
-.closing-sky::before {
-  content: "";
-  position: absolute;
-  top: 0.5rem;
-  left: 50%;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow:
-    -9rem 0.5rem 0 #F3EEE2, -5rem 2.5rem 0 #C7D2C6, -1.5rem 0.2rem 0 #F3EEE2, 2rem 2.8rem 0 #C7D2C6,
-    6rem 0.8rem 0 #F3EEE2, 9.5rem 2.2rem 0 #C7D2C6, -12rem 2.8rem 0 #C7D2C6, 12.5rem 0 0 #F3EEE2;
-}
-
+/* The moon of the still drawing; on canvas the moon is in the water too. */
 .closing-moon {
   position: absolute;
-  top: 0;
+  top: 0.8rem;
   right: max(1rem, 50% - 10rem);
   width: 2.75rem;
   height: 2.75rem;
@@ -2341,14 +2766,14 @@ label.choice:has(input:checked) {
 }
 
 /* Three candles on a log, still lit at the end of the night. */
+.marsh-live .closing-moon {
+  display: none;
+}
+
 .closing-candles {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
   display: flex;
   align-items: flex-end;
-  gap: 0;
-  transform: translateX(-50%);
+  justify-content: center;
 }
 
 .closing-candles .candle {
