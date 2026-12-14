@@ -4,24 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Propuestas de sello · Elisa y Pablo</title>
-  <!-- A page apart, for the couple to choose the seal (the logo that repeats: wax seal, header,
-       tab icon, goodbye and the stamp on a confirmed RSVP). Self-contained on purpose: SVG and CSS
-       here, fonts from Google, nothing from the shared folder, so the publishing script copies it as it is.
-       Nothing on the main site links here. -->
+  <title>Monograma · Elisa y Pablo</title>
+  <!-- A page apart, for the couple to choose the monogram (the logo that repeats: wax seal, header,
+       tab icon, goodbye and the stamp on a confirmed RSVP). Self-contained on purpose, so the publishing
+       script copies it as it is. Nothing on the main site links here. Their reference: two fine script
+       capitals on a diagonal, interlaced, blind-pressed into cream paper, nothing else. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Literata:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,400&family=Literata:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Great+Vibes&family=Italianno&family=Allura&display=swap">
   <style>
     :root {
       --cream: #F7F3EA;
       --card: #FCFAF4;
+      --paper: #E6E0D5;
       --ink: #2B3A2E;
       --ink-2: #4E5C50;
-      --sage: #758675;
-      --sage-deep: #4D6150;
       --rule: #DCD3BF;
-      --gold-ink: #6E5220;
     }
 
     * {
@@ -36,7 +34,7 @@
     }
 
     main {
-      width: min(100% - 2rem, 70rem);
+      width: min(100% - 2rem, 72rem);
       margin: 0 auto;
       padding: 2.5rem 0 4rem;
     }
@@ -60,14 +58,14 @@
       gap: 1.5rem;
     }
 
-    @media (min-width: 60rem) {
+    @media (min-width: 52rem) {
       .options {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     .option {
-      padding: 1.5rem 1.25rem;
+      padding: 1.25rem;
       border: 1px solid var(--rule);
       border-radius: 1rem;
       background: var(--card);
@@ -75,44 +73,46 @@
     }
 
     .option h2 {
-      margin: 0;
-      font: 600 1.5rem/1.2 "Fraunces", Georgia, serif;
+      margin: 0 0 1rem;
+      font: 600 1.4rem/1.2 "Fraunces", Georgia, serif;
     }
 
-    .option > p {
-      margin: 0.25rem 0 1.25rem;
-      color: var(--ink-2);
-    }
-
-    .big {
+    /* Cream paper with a faint grain, as in their reference. */
+    .paper {
       display: block;
-      width: min(100%, 15rem);
-      height: auto;
-      margin: 0 auto 1.25rem;
-      color: var(--sage-deep);
+      aspect-ratio: 4 / 3;
+      border-radius: 0.5rem;
+      background-color: var(--paper);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .36 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .paper svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .uses {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1rem;
+      margin-top: 1rem;
     }
 
     .label {
-      margin: 0 0 0.5rem;
-      font-size: 1rem;
+      width: 100%;
+      margin: 0;
+      font-size: 0.95rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--ink-2);
     }
 
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1.25rem;
-      padding-top: 1rem;
-      border-top: 1px dotted var(--rule);
-    }
-
-    /* On wax: the seal pressed into a blob of gold wax, drawn in SVG by the script below. */
+    /* The monogram pressed into the gold wax of the envelope. */
     .wax {
-      width: 8.5rem;
+      width: 5.5rem;
       flex: none;
     }
 
@@ -124,22 +124,26 @@
       height: auto;
     }
 
-    .small {
-      display: grid;
-      gap: 0.75rem;
-    }
-
-    /* A browser tab, to see the 32 px icon where it will live. */
-    .tab {
+    .tab,
+    .bar {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
       padding: 0.35rem 0.8rem;
       border: 1px solid var(--rule);
+      font: 0.95rem "Literata", Georgia, serif;
+    }
+
+    .tab {
       border-bottom: 0;
       border-radius: 0.6rem 0.6rem 0 0;
       background: #FFFFFF;
-      font: 0.95rem "Literata", Georgia, serif;
+    }
+
+    .bar {
+      border-radius: 0.6rem;
+      background: var(--cream);
+      font: italic 1rem "Fraunces", Georgia, serif;
     }
 
     .fav {
@@ -147,25 +151,9 @@
       flex: none;
     }
 
-    /* The site's header bar, with the mark. */
-    .bar {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.35rem 0.8rem;
-      border: 1px solid var(--rule);
-      border-radius: 0.6rem;
-      background: var(--cream);
-    }
-
     .mark {
       width: 44px;
       flex: none;
-      color: var(--ink);
-    }
-
-    .bar span:last-child {
-      font: italic 1rem "Fraunces", Georgia, serif;
     }
 
     .note {
@@ -188,69 +176,74 @@
 </head>
 <body>
   <main>
-    <h1>Propuestas de sello</h1>
-    <p class="ask">Elegid el que más os guste (o decidnos qué mezclar)</p>
+    <h1>El monograma</h1>
+    <p class="ask">Como vuestra referencia: la E y la P en diagonal, entrelazadas. ¿Con qué letra?</p>
 
     <div class="options">
       <section class="option" aria-labelledby="a-title">
-        <h2 id="a-title">A · Clásica</h2>
-        <p>La E y la P entrelazadas en caligrafía, con vuestros nombres y la fecha alrededor.</p>
-        <span class="big" role="img" aria-label="Sello clásico: E y P entrelazadas; alrededor, Elisa y Pablo y la fecha en números romanos" data-seal="a" data-look="ink"></span>
-        <div class="row">
-          <span class="wax" role="img" aria-label="El sello clásico sobre lacre dorado" data-seal="a" data-look="wax"></span>
-          <div class="small">
-            <p class="label">En pequeño</p>
-            <div class="tab"><span class="fav" role="img" aria-label="Icono de la pestaña, 32 píxeles" data-seal="a" data-look="fav"></span>Elisa y Pablo</div>
-            <div class="bar"><span class="mark" role="img" aria-label="Cabecera de la web" data-seal="a" data-look="mark"></span><span>El día</span></div>
-          </div>
+        <h2 id="a-title">1 · Pinyon</h2>
+        <span class="paper" role="img" aria-label="Monograma E P con la letra Pinyon, estampado en papel" data-mono="1" data-look="paper"></span>
+        <div class="uses">
+          <p class="label">En la web</p>
+          <span class="wax" role="img" aria-label="En el lacre del sobre" data-mono="1" data-look="wax"></span>
+          <div class="tab"><span class="fav" role="img" aria-label="Icono de la pestaña, 32 píxeles" data-mono="1" data-look="fav"></span>Elisa y Pablo</div>
+          <div class="bar"><span class="mark" role="img" aria-label="Cabecera de la web" data-mono="1" data-look="mark"></span>El día</div>
         </div>
       </section>
 
       <section class="option" aria-labelledby="b-title">
-        <h2 id="b-title">B · Botánica</h2>
-        <p>«E y P» entre una rama de olivo y una espiga de trigo, como las plantas del moodboard.</p>
-        <span class="big" role="img" aria-label="Sello botánico: E y P entre una rama de olivo y una espiga de trigo, con la fecha" data-seal="b" data-look="ink"></span>
-        <div class="row">
-          <span class="wax" role="img" aria-label="El sello botánico sobre lacre dorado" data-seal="b" data-look="wax"></span>
-          <div class="small">
-            <p class="label">En pequeño</p>
-            <div class="tab"><span class="fav" role="img" aria-label="Icono de la pestaña, 32 píxeles" data-seal="b" data-look="fav"></span>Elisa y Pablo</div>
-            <div class="bar"><span class="mark" role="img" aria-label="Cabecera de la web" data-seal="b" data-look="mark"></span><span>El día</span></div>
-          </div>
+        <h2 id="b-title">2 · Great Vibes</h2>
+        <span class="paper" role="img" aria-label="Monograma E P con la letra Great Vibes, estampado en papel" data-mono="2" data-look="paper"></span>
+        <div class="uses">
+          <p class="label">En la web</p>
+          <span class="wax" role="img" aria-label="En el lacre del sobre" data-mono="2" data-look="wax"></span>
+          <div class="tab"><span class="fav" role="img" aria-label="Icono de la pestaña, 32 píxeles" data-mono="2" data-look="fav"></span>Elisa y Pablo</div>
+          <div class="bar"><span class="mark" role="img" aria-label="Cabecera de la web" data-mono="2" data-look="mark"></span>El día</div>
         </div>
       </section>
 
       <section class="option" aria-labelledby="c-title">
-        <h2 id="c-title">C · De El Puerto</h2>
-        <p>«E y P» sobre la marisma, con una garza, la sal y El Puerto alrededor. En pequeño queda la garza.</p>
-        <span class="big" role="img" aria-label="Sello de El Puerto: E y P sobre la marisma con una garza; alrededor, El Puerto de Santa María y la fecha" data-seal="c" data-look="ink"></span>
-        <div class="row">
-          <span class="wax" role="img" aria-label="El sello de El Puerto sobre lacre dorado" data-seal="c" data-look="wax"></span>
-          <div class="small">
-            <p class="label">En pequeño</p>
-            <div class="tab"><span class="fav" role="img" aria-label="Icono de la pestaña, 32 píxeles" data-seal="c" data-look="fav"></span>Elisa y Pablo</div>
-            <div class="bar"><span class="mark" role="img" aria-label="Cabecera de la web" data-seal="c" data-look="mark"></span><span>El día</span></div>
-          </div>
+        <h2 id="c-title">3 · Italianno</h2>
+        <span class="paper" role="img" aria-label="Monograma E P con la letra Italianno, estampado en papel" data-mono="3" data-look="paper"></span>
+        <div class="uses">
+          <p class="label">En la web</p>
+          <span class="wax" role="img" aria-label="En el lacre del sobre" data-mono="3" data-look="wax"></span>
+          <div class="tab"><span class="fav" role="img" aria-label="Icono de la pestaña, 32 píxeles" data-mono="3" data-look="fav"></span>Elisa y Pablo</div>
+          <div class="bar"><span class="mark" role="img" aria-label="Cabecera de la web" data-mono="3" data-look="mark"></span>El día</div>
+        </div>
+      </section>
+
+      <section class="option" aria-labelledby="d-title">
+        <h2 id="d-title">4 · Allura</h2>
+        <span class="paper" role="img" aria-label="Monograma E P con la letra Allura, estampado en papel" data-mono="4" data-look="paper"></span>
+        <div class="uses">
+          <p class="label">En la web</p>
+          <span class="wax" role="img" aria-label="En el lacre del sobre" data-mono="4" data-look="wax"></span>
+          <div class="tab"><span class="fav" role="img" aria-label="Icono de la pestaña, 32 píxeles" data-mono="4" data-look="fav"></span>Elisa y Pablo</div>
+          <div class="bar"><span class="mark" role="img" aria-label="Cabecera de la web" data-mono="4" data-look="mark"></span>El día</div>
         </div>
       </section>
     </div>
 
-    <p class="note">El sello elegido irá en el lacre del sobre, en la cabecera, en el icono de la pestaña, en el cierre y en la estampa que sale al confirmar.</p>
+    <p class="note">El elegido irá en el lacre del sobre, en la cabecera, en el icono de la pestaña, en el cierre y en la estampa que sale al confirmar.</p>
   </main>
 
   <script>
-  // The seals are drawn here, not by hand: every letter is measured once the fonts are in and the
-  // group is centred on its real outline. Script capitals carry long flourishes, so placing them by
-  // eye always leaves the monogram off centre. Everything is in a 200 × 200 box, centre (100, 100).
+  // The monograms are set here, not by hand: each letter is measured once the fonts are in, the P is
+  // placed down and to the right of the E by the E's real outline, and the pair is centred on its ink.
   (function () {
     "use strict";
     const NS = "http://www.w3.org/2000/svg";
-    const SCRIPT = "'Pinyon Script', 'Snell Roundhand', cursive";
-    const SERIF = "Fraunces, Georgia, serif";
-    const INK = "#4D6150";
-    const GOLD_INK = "#6A4D1B";
-    const GOLD_LIGHT = "rgba(255, 241, 205, 0.75)";
-    let uid = 0;
+    const f = (n) => Math.round(n * 100) / 100;
+
+    // Per font: across is how far the P starts into the E (share of the E's width), down how far
+    // below it sits (share of the E's height). Tuned by eye against the couple's reference.
+    const FONTS = {
+      1: { family: "'Pinyon Script'", across: 0.36, down: 0.44 },
+      2: { family: "'Great Vibes'", across: 0.36, down: 0.44 },
+      3: { family: "'Italianno'", across: 0.36, down: 0.44 },
+      4: { family: "'Allura'", across: 0.36, down: 0.44 },
+    };
 
     function el(name, attrs, parent) {
       const node = document.createElementNS(NS, name);
@@ -258,10 +251,6 @@
       if (parent) parent.appendChild(node);
       return node;
     }
-
-    const rad = (deg) => (deg * Math.PI) / 180;
-    const at = (r, deg) => [100 + r * Math.cos(rad(deg)), 100 + r * Math.sin(rad(deg))];
-    const f = (n) => Math.round(n * 100) / 100;
 
     // Centre a group on (cx, cy) by its measured outline, as large as fits in w × h.
     function fit(g, cx, cy, w, h) {
@@ -271,230 +260,73 @@
       g.setAttribute("transform", `translate(${f(cx)} ${f(cy)}) scale(${f(s * 1000) / 1000}) translate(${f(-(b.x + b.width / 2))} ${f(-(b.y + b.height / 2))})`);
     }
 
-    // Letters set one after another by their measured outlines. gap is in font units: negative overlaps.
-    function letters(parent, parts) {
-      const g = el("g", {}, parent);
-      let x = 0;
-      parts.forEach((p) => {
-        const t = el("text", { x: 0, y: p.rise || 0, "font-family": p.font, "font-size": p.size, "font-style": p.italic ? "italic" : "normal" }, g);
-        t.textContent = p.text;
-        const b = t.getBBox();
-        t.setAttribute("x", f(x + (p.gap || 0) - b.x));
-        x += (p.gap || 0) + b.width;
-      });
+    // E, then P down and to the right, overlapping the E's lower right.
+    function monogram(parent, key) {
+      const font = FONTS[key];
+      const g = el("g", { "font-family": `${font.family}, cursive`, "font-size": 100 }, parent);
+      const e = el("text", { x: 0, y: 0 }, g);
+      e.textContent = "E";
+      const eb = e.getBBox();
+      const p = el("text", { x: 0, y: 0 }, g);
+      p.textContent = "P";
+      const pb = p.getBBox();
+      p.setAttribute("x", f(eb.x + eb.width * font.across - pb.x));
+      p.setAttribute("y", f(eb.height * font.down));
       return g;
     }
 
-    // «E y P»: script capitals with a small italic y between them.
-    const eyp = (parent) => letters(parent, [
-      { text: "E", font: SCRIPT, size: 100 },
-      { text: "y", font: SERIF, size: 46, italic: true, gap: -1, rise: -4 },
-      { text: "P", font: SCRIPT, size: 100, gap: 9 },
-    ]);
-
-    // E and P interlaced: the P's bowl runs through the E.
-    const interlaced = (parent) => letters(parent, [
-      { text: "E", font: SCRIPT, size: 100 },
-      { text: "P", font: SCRIPT, size: 100, gap: -38, rise: -7 },
-    ]);
-
-    // Text round the ring. On top it reads outwards, at the foot inwards, both left to right.
-    function ringText(svg, defs, text, r, top, size, spacing) {
-      // The top path runs 30° past each end, so long words have room; the text is centred on its middle.
-      const id = `arc-${++uid}`;
-      const extra = top ? 30 : 0;
-      const [x1, y1] = at(r, 180 - extra);
-      const [x2, y2] = at(r, extra);
-      el("path", { id, d: `M${f(x1)} ${f(y1)}A${r} ${r} 0 ${extra ? 1 : 0} ${top ? 1 : 0} ${f(x2)} ${f(y2)}`, fill: "none" }, defs);
-      const t = el("text", { "font-family": SERIF, "font-size": size, "letter-spacing": spacing, "font-weight": 600 }, svg);
-      // letter-spacing also follows the last letter: shift by half of it so the words sit centred.
-      const length = (Math.PI * r * (180 + 2 * extra)) / 180;
-      const tp = el("textPath", { href: `#${id}`, startOffset: f(length / 2 + spacing / 2), "text-anchor": "middle" }, t);
-      tp.textContent = text;
-    }
-
-    function ring(svg, defs, top, foot) {
-      el("circle", { cx: 100, cy: 100, r: 94, fill: "none", stroke: "currentColor", "stroke-width": 2.4 }, svg);
-      el("circle", { cx: 100, cy: 100, r: 72, fill: "none", stroke: "currentColor", "stroke-width": 1 }, svg);
-      // Long names get a smaller, tighter line so they stay above the two diamonds.
-      if (top.length > 16) ringText(svg, defs, top, 77.5, true, 10.5, 1.8);
-      else ringText(svg, defs, top, 77.5, true, 12.5, 3);
-      ringText(svg, defs, foot, 88.5, false, 11.5, 2.6);
-      [[17, 100], [183, 100]].forEach(([x, y]) => el("path", { d: `M${x} ${y - 3.2}l2.4 3.2-2.4 3.2-2.4-3.2z`, fill: "currentColor" }, svg));
-    }
-
-    // Small sizes keep one heavy ring and the mark, nothing to read.
-    const smallRing = (svg) => el("circle", { cx: 100, cy: 100, r: 91, fill: "none", stroke: "currentColor", "stroke-width": 8 }, svg);
-
-    // An olive leaf from (0, 0) along +x.
-    const leaf = (len, wid) => `M0 0C${f(len * 0.3)} ${f(-wid)} ${f(len * 0.72)} ${f(-wid * 0.9)} ${f(len)} 0C${f(len * 0.72)} ${f(wid * 0.9)} ${f(len * 0.3)} ${f(wid)} 0 0z`;
-
-    function place(g, x, y, angle, d, attrs) {
-      el("path", Object.assign({ d, transform: `translate(${f(x)} ${f(y)}) rotate(${f(angle)})` }, attrs || {}), g);
-    }
-
-    // Olive branch up the left (angles growing), ear of wheat up the right (angles shrinking).
-    // The two stems cross under the initials.
-    function wreath(svg, r, k) {
-      const g = el("g", { fill: "currentColor", stroke: "none" }, svg);
-      const arc = (a1, a2) => {
-        const [x1, y1] = at(r, a1);
-        const [x2, y2] = at(r, a2);
-        return `M${f(x1)} ${f(y1)}A${r} ${r} 0 0 ${a2 > a1 ? 1 : 0} ${f(x2)} ${f(y2)}`;
-      };
-      el("path", { d: arc(74, 212), fill: "none", stroke: "currentColor", "stroke-width": 1.5 * k, "stroke-linecap": "round" }, g);
-      el("path", { d: arc(106, -36), fill: "none", stroke: "currentColor", "stroke-width": 1.5 * k, "stroke-linecap": "round" }, g);
-
-      // Olive: leaves alternate out and in, each leaning towards the tip, smaller near the end.
-      for (let i = 0, a = 112; a <= 206; a += 11, i += 1) {
-        const side = i % 2 ? 1 : -1;
-        const [x, y] = at(r, a);
-        const forward = a + 90;                 // direction of growth along the arc
-        const angle = forward - side * 38;      // out (side -1 turns towards the outside)
-        const len = (19 - i * 0.9) * (r / 80) * k;
-        place(g, x, y, angle, leaf(len, len * 0.24));
-      }
-      // A tip leaf and three olives near the stem.
-      const [tx, ty] = at(r, 212);
-      place(g, tx, ty, 212 + 90, leaf(13 * (r / 80) * k, 3 * (r / 80) * k));
-      [[128, -1], [152, 1], [176, -1]].forEach(([a, s]) => {
-        const [x, y] = at(r + s * 5.5 * k, a);
-        el("ellipse", { cx: f(x), cy: f(y), rx: f(2.6 * k), ry: f(3.4 * k), transform: `rotate(${a} ${f(x)} ${f(y)})`, "fill-opacity": 0.75 }, g);
+    // Blind-pressed: a light edge below, a darker one above, the letters a shade darker than the paper.
+    function pressed(svg, key, box, colours) {
+      const [cx, cy, w, h] = box;
+      [[colours.light, 1.1], [colours.dark, -0.7], [colours.ink, 0]].forEach(([colour, dy]) => {
+        const g = el("g", { fill: colour, transform: `translate(0 ${dy})` }, svg);
+        fit(monogram(g, key), cx, cy, w, h);
       });
-
-      // Wheat: two slender leaves low on the stem, then the ear: grains in pairs with their awns.
-      [[66, 1], [46, -1]].forEach(([a, s]) => {
-        const [x, y] = at(r, a);
-        place(g, x, y, a - 90 + s * 22, leaf(24 * (r / 80) * k, 2.2 * k), { "fill-opacity": 0.85 });
-      });
-      for (let a = 22; a >= -30; a -= 6.5) {
-        const [x, y] = at(r, a);
-        const forward = a - 90;
-        [-1, 1].forEach((s) => {
-          const angle = forward + s * 27;
-          place(g, x, y, angle, leaf(9.5 * (r / 80) * k, 3.2 * (r / 80) * k));
-          // The awn carries on from the grain's tip.
-          const tip = [x + Math.cos(rad(angle)) * 9.5 * (r / 80) * k, y + Math.sin(rad(angle)) * 9.5 * (r / 80) * k];
-          el("path", { d: `M${f(tip[0])} ${f(tip[1])}l${f(Math.cos(rad(angle - s * 8)) * 9 * k)} ${f(Math.sin(rad(angle - s * 8)) * 9 * k)}`, fill: "none", stroke: "currentColor", "stroke-width": 0.6 * k, "stroke-linecap": "round" }, g);
-        });
-      }
-      const [ex, ey] = at(r, -36);
-      place(g, ex, ey, -36 - 90, leaf(10 * (r / 80) * k, 3 * (r / 80) * k));
-    }
-
-    // A little egret standing, facing left, in a 40 × 60 box with its feet at the bottom.
-    function egret(parent, x, y, s) {
-      const g = el("g", { transform: `translate(${f(x)} ${f(y)}) scale(${s})` }, parent);
-      el("circle", { cx: 24, cy: 8, r: 3.6, fill: "currentColor" }, g);
-      el("path", { d: "M21.5 6.6L6 10.4 21.8 10z", fill: "currentColor" }, g);
-      el("path", { d: "M25.5 10C31 14 29.5 19.5 23.5 23S17.5 31 22 33.5", fill: "none", stroke: "currentColor", "stroke-width": 3.6, "stroke-linecap": "round" }, g);
-      el("path", { d: "M19 32C25 27 36 30 40.5 42 37 45.5 27 46 21 41 18 38 17 35 19 32z", fill: "currentColor" }, g);
-      el("path", { d: "M26.5 44L24.5 60M29.5 44L31 60", fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round" }, g);
-      return g;
-    }
-
-    // The marsh under the initials: horizon, salt heaps, the egret in the water, ripples.
-    function marsh(svg) {
-      const g = el("g", { fill: "none", stroke: "currentColor", "stroke-linecap": "round" }, svg);
-      el("path", { d: "M33 124H167", "stroke-width": 1.4 }, g);
-      el("path", { d: "M52 124q7-11 14 0M63 124q5-7 10 0", fill: "currentColor", "fill-opacity": 0.28, "stroke-width": 1 }, g);
-      el("path", { d: "M48 133h44M106 133h12M136 133h20M58 141h30M110 141h34M70 149h18M114 149h16", "stroke-width": 1.2 }, g);
-      egret(svg, 116, 94, 0.62);
-      el("path", { d: "M131 135v4M134 136v3", fill: "none", stroke: "currentColor", "stroke-width": 1, "stroke-opacity": 0.6 }, svg);
-    }
-
-    // Each seal, full size (with its ring text) or small (one ring and the mark alone).
-    const SEALS = {
-      a(svg, defs, small) {
-        if (small) {
-          smallRing(svg);
-          fit(interlaced(svg), 100, 104, 132, 128);
-          return;
-        }
-        ring(svg, defs, "ELISA Y PABLO", "XIX · VI · MMXXVII");
-        fit(interlaced(svg), 100, 102, 98, 94);
-      },
-      b(svg, defs, small) {
-        if (small) {
-          smallRing(svg);
-          wreath(svg, 66, 1.9);
-          fit(eyp(svg), 100, 92, 108, 62);
-          return;
-        }
-        wreath(svg, 82, 1);
-        fit(eyp(svg), 100, 88, 108, 60);
-        const d = el("text", { x: 100, y: 140, "text-anchor": "middle", "font-family": SERIF, "font-size": 12.5, "letter-spacing": 3, "font-weight": 600 }, svg);
-        d.textContent = "19 · VI · 2027";
-      },
-      c(svg, defs, small) {
-        if (small) {
-          smallRing(svg);
-          egret(svg, 66, 34, 1.75);
-          el("path", { d: "M34 140H166", fill: "none", stroke: "currentColor", "stroke-width": 6, "stroke-linecap": "round" }, svg);
-          return;
-        }
-        ring(svg, defs, "EL PUERTO DE SANTA MARÍA", "19 · VI · 2027");
-        fit(eyp(svg), 100, 77, 84, 36);
-        marsh(svg);
-      },
-    };
-
-    // A blob of wax: a wobbly edge, a sheen, and the pressed disc where the seal sits.
-    function wax(svg) {
-      const defs = svg.querySelector("defs");
-      const id = `wax-${++uid}`;
-      const g1 = el("radialGradient", { id: `${id}-a`, cx: "36%", cy: "30%", r: "75%" }, defs);
-      [["0", "#F2DDA2"], ["0.45", "#D0AA58"], ["1", "#94722C"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, g1));
-      const g2 = el("radialGradient", { id: `${id}-b`, cx: "60%", cy: "66%", r: "70%" }, defs);
-      [["0", "#E6C77E"], ["0.7", "#C29A48"], ["1", "#A07C34"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, g2));
-      const pts = [];
-      for (let i = 0; i < 72; i += 1) {
-        const a = (i / 72) * Math.PI * 2;
-        const r = 97 * (1 + 0.022 * Math.sin(5 * a + 1) + 0.016 * Math.sin(9 * a + 2.4) + 0.01 * Math.sin(14 * a + 0.7));
-        pts.push(`${f(100 + r * Math.cos(a))} ${f(100 + r * Math.sin(a))}`);
-      }
-      el("path", { d: `M${pts.join("L")}z`, fill: `url(#${id}-a)` }, svg);
-      el("circle", { cx: 100, cy: 100, r: 80, fill: `url(#${id}-b)` }, svg);
-      // The pressed edge: dark above, light below.
-      el("circle", { cx: 100, cy: 100, r: 80, fill: "none", stroke: "rgba(95, 68, 20, 0.45)", "stroke-width": 3, "stroke-dasharray": "0 0", transform: "translate(0 -1)" }, svg);
-      el("circle", { cx: 100, cy: 100, r: 80.5, fill: "none", stroke: "rgba(255, 238, 196, 0.55)", "stroke-width": 1.5, transform: "translate(0 1.5)" }, svg);
     }
 
     function draw(host) {
-      const kind = host.dataset.seal;
+      const key = host.dataset.mono;
       const look = host.dataset.look;
-      const small = look === "fav" || look === "mark";
-      const svg = el("svg", { viewBox: "0 0 200 200", class: "seal-svg", "aria-hidden": "true" }, host);
-      const defs = el("defs", {}, svg);
+      const square = look !== "paper";
+      const svg = el("svg", { viewBox: square ? "0 0 200 200" : "0 0 400 300", class: "seal-svg", "aria-hidden": "true" }, host);
 
-      if (look === "ink" || look === "mark") {
-        const g = el("g", { color: look === "ink" ? INK : "#2B3A2E", fill: "currentColor" }, svg);
-        SEALS[kind](g, defs, small);
+      if (look === "paper") {
+        pressed(svg, key, [200, 150, 220, 200], { ink: "#9A948A", dark: "rgba(80, 72, 60, 0.35)", light: "rgba(255, 252, 244, 0.9)" });
+        return;
+      }
+      if (look === "wax") {
+        const defs = el("defs", {}, svg);
+        const grad = el("radialGradient", { id: `wax-${key}`, cx: "36%", cy: "30%", r: "75%" }, defs);
+        [["0", "#F2DDA2"], ["0.45", "#D0AA58"], ["1", "#94722C"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, grad));
+        const pts = [];
+        for (let i = 0; i < 72; i += 1) {
+          const a = (i / 72) * Math.PI * 2;
+          const r = 97 * (1 + 0.022 * Math.sin(5 * a + 1) + 0.016 * Math.sin(9 * a + 2.4) + 0.01 * Math.sin(14 * a + 0.7));
+          pts.push(`${f(100 + r * Math.cos(a))} ${f(100 + r * Math.sin(a))}`);
+        }
+        el("path", { d: `M${pts.join("L")}z`, fill: `url(#wax-${key})` }, svg);
+        el("circle", { cx: 100, cy: 100, r: 78, fill: "none", stroke: "rgba(95, 68, 20, 0.35)", "stroke-width": 2.5 }, svg);
+        pressed(svg, key, [100, 100, 118, 118], { ink: "#6A4D1B", dark: "rgba(70, 48, 12, 0.4)", light: "rgba(255, 241, 205, 0.75)" });
         return;
       }
       if (look === "fav") {
-        el("circle", { cx: 100, cy: 100, r: 100, fill: "#C9A24F" }, svg);
-        const g = el("g", { color: GOLD_INK, fill: "currentColor", transform: "translate(100 100) scale(.9) translate(-100 -100)" }, svg);
-        SEALS[kind](g, defs, true);
+        el("circle", { cx: 100, cy: 100, r: 100, fill: "#E6E0D5" }, svg);
+        const g = el("g", { fill: "#4E4A43" }, svg);
+        fit(monogram(g, key), 100, 100, 176, 176);
         return;
       }
-      // On wax the seal is drawn twice: a light copy a touch lower, then the dark one, so it reads embossed.
-      wax(svg);
-      const inner = "translate(100 100) scale(.78) translate(-100 -100)";
-      const light = el("g", { color: GOLD_LIGHT, fill: "currentColor", transform: `translate(0 1.6) ${inner}` }, svg);
-      SEALS[kind](light, defs, false);
-      const dark = el("g", { color: GOLD_INK, fill: "currentColor", transform: inner }, svg);
-      SEALS[kind](dark, defs, false);
+      el("circle", { cx: 100, cy: 100, r: 95, fill: "none", stroke: "#2B3A2E", "stroke-width": 5 }, svg);
+      const g = el("g", { fill: "#2B3A2E" }, svg);
+      fit(monogram(g, key), 100, 100, 140, 140);
     }
 
     function start() {
-      document.querySelectorAll("[data-seal]").forEach(draw);
+      document.querySelectorAll("[data-mono]").forEach(draw);
       document.body.classList.add("ready");
     }
 
-    // Measure only with the real fonts in; if they never arrive, draw with the fallbacks anyway.
     const fonts = document.fonts
-      ? Promise.all([document.fonts.load("100px 'Pinyon Script'"), document.fonts.load("italic 46px Fraunces"), document.fonts.load("600 12px Fraunces")])
+      ? Promise.all(Object.values(FONTS).map((font) => document.fonts.load(`100px ${font.family}`)))
       : Promise.resolve();
     Promise.race([fonts, new Promise((done) => setTimeout(done, 3000))]).then(start, start);
   })();
