@@ -252,12 +252,33 @@
       return node;
     }
 
-    // Centre a group on (cx, cy) by its measured outline, as large as fits in w × h.
+    // The ink of the letters, not their type box: a script capital's box keeps a deep empty band
+    // below for descenders, so centring the box lifts the letters off centre. Canvas measures the
+    // real outline of each glyph from its origin (x, baseline).
+    const ruler = document.createElement("canvas").getContext("2d");
+    function ink(g) {
+      ruler.font = `${g.getAttribute("font-size")}px ${g.getAttribute("font-family")}`;
+      let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+      g.querySelectorAll("text").forEach((t) => {
+        const m = ruler.measureText(t.textContent);
+        const x = Number(t.getAttribute("x"));
+        const y = Number(t.getAttribute("y"));
+        left = Math.min(left, x - m.actualBoundingBoxLeft);
+        right = Math.max(right, x + m.actualBoundingBoxRight);
+        top = Math.min(top, y - m.actualBoundingBoxAscent);
+        bottom = Math.max(bottom, y + m.actualBoundingBoxDescent);
+      });
+      return { x: left, y: top, width: right - left, height: bottom - top };
+    }
+
+    // Centre a group on (cx, cy) by its ink. The size still comes from the type box, as the couple
+    // saw it; only the position follows the ink.
     function fit(g, cx, cy, w, h) {
       g.removeAttribute("transform");
       const b = g.getBBox();
       const s = Math.min(w / b.width, h / b.height);
-      g.setAttribute("transform", `translate(${f(cx)} ${f(cy)}) scale(${f(s * 1000) / 1000}) translate(${f(-(b.x + b.width / 2))} ${f(-(b.y + b.height / 2))})`);
+      const k = ink(g);
+      g.setAttribute("transform", `translate(${f(cx)} ${f(cy)}) scale(${f(s * 1000) / 1000}) translate(${f(-(k.x + k.width / 2))} ${f(-(k.y + k.height / 2))})`);
     }
 
     // E, then P down and to the right, overlapping the E's lower right.
