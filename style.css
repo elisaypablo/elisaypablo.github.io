@@ -639,21 +639,12 @@ p {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 -1px 0 rgba(43, 58, 46, 0.12);
 }
 
-/* The "y" between the names, its tail ending in a little olive sprig. */
+/* The "y" between the names. */
 .names .amp {
   position: relative;
   margin: -0.14em 0 0.06em;
   font-size: 0.62em;
   color: var(--wheat-ink);
-}
-
-.y-sprig {
-  position: absolute;
-  bottom: 0.02em;
-  left: 0.02em;
-  width: 0.62em;
-  height: auto;
-  transform: rotate(-6deg);
 }
 
 /* Room for the script's flourishes, which the ink mask would otherwise cut. */

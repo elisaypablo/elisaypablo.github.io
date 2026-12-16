@@ -442,13 +442,6 @@
     </svg>`;
   }
 
-  // The little olive sprig the tail of the "y" ends in.
-  const Y_SPRIG = `<svg class="y-sprig" viewBox="0 0 40 24" aria-hidden="true">
-    <path d="M38 4C28 8 16 14 3 21" fill="none" stroke="#5F7560" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M28 8c-3-5-9-6-12-5 3 3 8 5 12 5zM19 13c-1-6-6-8-9-8 1 4 5 7 9 8zM24 10c2 5 8 7 11 6-2-3-6-6-11-6zM14 16c2 5 7 7 10 6-2-3-6-6-10-6z" fill="#8FA48D" fill-opacity=".85" stroke="#5F7560" stroke-width=".6"/>
-    <ellipse cx="9" cy="20.5" rx="2.6" ry="3.2" fill="#6F846D"/>
-  </svg>`;
-
   // A gold wax seal with the monogram pressed in: the stamp on a confirmed RSVP.
   function sealSvg(id) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -486,7 +479,7 @@
   // Each chapter title sits on one of the five plants, like a letterpress ornament.
   function chapter(id, kicker, title, lead, sprig) {
     return `<header class="chapter">
-      <p class="kicker">${esc(kicker)}</p>
+      ${kicker ? `<p class="kicker">${esc(kicker)}</p>` : ""}
       <h2 id="${id}-title">${esc(title)}</h2>
       ${sprig ? plant(sprig, "ornament") : ""}
       ${lead ? `<p class="lead">${esc(lead)}</p>` : ""}
@@ -502,7 +495,7 @@
             ${wreath()}
             <h1 class="names" id="nombres" tabindex="-1" aria-label="${esc(coupleText)}">
               <span class="ink ink-1" aria-hidden="true">${esc(nameA)}</span>
-              <span class="ink ink-2 amp" aria-hidden="true"><span class="y">y</span>${Y_SPRIG}</span>
+              <span class="ink ink-2 amp" aria-hidden="true"><span class="y">y</span></span>
               <span class="ink ink-3" aria-hidden="true">${esc(nameB)}</span>
             </h1>
           </div>
@@ -611,7 +604,7 @@
       }
     });
     items.push(busesBack(), afterParty());
-    return `${chapter("el-dia", capitalise(U.longDate(W.date).split(",")[0]) + ", " + U.shortDate(W.date), "El día", "De la iglesia a la finca, y de la tarde a la noche.", "trigo")}
+    return `${chapter("el-dia", capitalise(U.longDate(W.date).split(",")[0]) + ", " + U.shortDate(W.date), "el día", "", "trigo")}
       ${U.timesNote(W.schedule) ? `<p class="note center times-note">${esc(U.timesNote(W.schedule))}</p>` : ""}
       <div class="day">
         <ol class="timeline" id="timeline">${items.join("")}</ol>
@@ -679,7 +672,7 @@
       <p class="kicker">${esc(v.role)}</p>
       <h3>${esc(v.name)}</h3>
       <p class="venue-when">${v.time ? `A las ${esc(v.time)}` : "Hora por confirmar"}</p>
-      <p>${esc(v.address)}<br>${esc(v.town)}</p>
+      <p class="venue-address">${[].concat(v.address, v.town).map(esc).join("<br>")}</p>
       ${v.parking ? `<p class="venue-parking"><span class="parking-sign" aria-hidden="true">P</span><span>${esc(v.parking)}</span></p>` : ""}
       ${busMark(v)}
       ${external(v.mapsUrl, "Abrir en el mapa", "btn")}
@@ -689,7 +682,7 @@
       <div class="road-track" aria-hidden="true"><span class="road-bus">${ART.bus}</span></div>
       ${W.transfer ? `<p class="road-text">${esc(W.transfer)}</p>` : ""}
     </div>`;
-    return `${chapter("lugares", "Un mismo día, dos lugares", "Los lugares", "", "olivo")}
+    return `${chapter("lugares", "", "dónde celebramos", "", "olivo")}
       <div class="venues">${cards.join(road)}</div>`;
   }
 
@@ -709,7 +702,7 @@
   }
 
   function travel() {
-    return `${chapter("como-llegar", "El camino", "Cómo llegar", "Según desde dónde vengáis.", "eucalipto")}
+    return `${chapter("como-llegar", "El camino", "cómo llegar", "Según desde dónde vengáis.", "eucalipto")}
       <div class="tabs" role="tablist" aria-label="Desde dónde venís">
         ${W.travel.map((g, i) => `<button type="button" role="tab" id="viaje-tab-${i}" aria-controls="viaje-${i}"
           aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${i}">${esc(g.from)}</button>`).join("")}
@@ -726,7 +719,7 @@
   }
 
   function stay() {
-    return `${chapter("estancia", "Si os quedáis unos días", "Estancia", W.stay.intro + ".", "margarita")}
+    return `${chapter("estancia", "Si os quedáis unos días", "estancia", W.stay.intro + ".", "margarita")}
       <div class="stay">
         ${W.stay.categories.map((c) => `<details class="stay-cat" id="estancia-${esc(c.id)}">
           <summary><span class="stay-title">${esc(c.title)}</span><span class="stay-teaser">${esc(c.teaser)}</span></summary>
@@ -765,7 +758,7 @@
   }
 
   function gifts() {
-    return `${chapter("regalos", "Si queréis tener un detalle", "Lista de bodas", W.gifts.intro, "paniculata")}
+    return `${chapter("regalos", "Si queréis tener un detalle", "lista de bodas", W.gifts.intro, "paniculata")}
       ${UI.giftsHtml()}
       ${window.Api.mode === "demo" ? `<details class="ledger-box" id="ledger-box">
         <summary>Ver lo que verían los novios</summary>
@@ -778,7 +771,7 @@
   }
 
   function rsvp() {
-    return `${chapter("confirmar", "Contad con nosotros", "Confirmar asistencia", `Nos ayudaría mucho que confirmarais antes del ${U.shortDate(W.rsvp.deadline)}.`, "olivo")}
+    return `${chapter("confirmar", "Contad con nosotros", "confirmar asistencia", `Nos ayudaría mucho que confirmarais antes del ${U.shortDate(W.rsvp.deadline)}.`, "olivo")}
       <div class="rsvp-wrap">
         <div class="rsvp-card" id="rsvp-slot">${UI.rsvpHtml()}</div>
         <div class="rsvp-stamp" aria-hidden="true">${sealSvg("sello-confirmado")}</div>
@@ -787,7 +780,7 @@
 
   function faq() {
     return `<div class="night-in" aria-hidden="true">${bouquet()}</div>
-      ${chapter("preguntas", "Por si acaso", "Preguntas", "Lo que más nos vais a preguntar.")}
+      ${chapter("preguntas", "Por si acaso", "preguntas", "Lo que más nos vais a preguntar.")}
       <div class="faq">
         ${W.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}${f.see === "buses" ? ` <a href="#lugares">Ver los horarios del autobús</a>` : ""}</p></details>`).join("")}
       </div>`;
@@ -869,8 +862,7 @@
 
   // Script letters start and end in long flourishes, so a word centred by its box looks off centre:
   // "Elisa" and "Pablo" both lean right. Each line moves by what its ink is off the wreath's centre.
-  // The ink of a word comes from the canvas (actualBoundingBox). The y's sprig is left out: the eye
-  // centres the letter, and the sprig hangs off it like a flourish.
+  // The ink of a word comes from the canvas (actualBoundingBox).
   function centreNames() {
     const names = document.getElementById("nombres");
     const wreath = document.querySelector(".wreath-wrap .wreath");

@@ -12,7 +12,8 @@ window.WEDDING = {
       id: "iglesia",
       role: "Ceremonia",
       name: "Iglesia de los Jesuitas",
-      address: "Parroquia de San Francisco · Calle San Francisco, 27",
+      // One line each, then the town: the cards set them one under the other.
+      address: ["Parroquia de San Francisco", "Calle San Francisco, 27"],
       town: "El Puerto de Santa María",
       time: "18:00",
       mapsUrl: "https://maps.app.goo.gl/c4S36PhNR4nh9tQX9",
@@ -22,7 +23,7 @@ window.WEDDING = {
       id: "dehesa",
       role: "Celebración",
       name: "Dehesa Bolaños",
-      address: "Carretera CA-3113, km 13 (camino de Dehesa Bolaños)",
+      address: ["Carretera CA-3113, km 13", "Camino de Dehesa de Bolaños"],
       town: "Jerez de la Frontera",
       time: null,
       mapsUrl: "https://maps.app.goo.gl/2mMuKthanithWDrLA",
@@ -107,7 +108,7 @@ window.WEDDING = {
 
   // The car-share board, under "Cómo llegar". Places suggested when typing where one leaves from.
   rides: {
-    title: "Compartir coche",
+    title: "compartir coche",
     intro: "Si venís en coche y os sobra sitio, o si os vendría bien que os acercaran, apuntaos aquí. Solo lo ven los invitados.",
     places: ["El Puerto de Santa María", "Jerez de la Frontera", "Cádiz", "Sevilla", "Madrid", "Málaga", "Córdoba", "Granada", "Huelva", "Rota", "Chiclana", "Sanlúcar de Barrameda"],
   },
