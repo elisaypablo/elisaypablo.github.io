@@ -1,4 +1,4 @@
-// Everything that needs a server: the gift list, contributions and RSVPs.
+// Everything that needs a server: the gift list, contributions, RSVPs and the car-share board.
 // With WEDDING.backend.url empty it runs in demo mode: same rules (rules.js), but stored in this
 // browser only. With the Apps Script URL it talks to the wedding's Google sheet instead.
 // Both modes answer the same way, so the pages never need to know which one is running.
@@ -9,6 +9,8 @@
   const ENDPOINT = (W.backend && W.backend.url) || "";
   const DEMO_KEY = "boda-prototipo-v3"; // v3: one RSVP per guest
   const GUEST_KEY = "boda-invitado-v1";
+  const RIDES_DEMO_KEY = "boda-coches-demo-v1";
+  const MY_RIDES_KEY = "boda-mis-coches-v1"; // { id: secret } of the posts made on this phone
   const TIMEOUT = 20000; // the Apps Script can take a few seconds to wake up
 
   // ---------- this guest, remembered on their phone ----------
@@ -30,6 +32,30 @@
       // Private mode: the account number shows now but will not be remembered.
     }
     return result;
+  }
+
+  // ---------- the car-share posts made on this phone ----------
+  // The secret that lets its author change or delete a post. Kept here, so nobody has to copy a code;
+  // the link they can send themselves carries it to another phone (claimRide).
+
+  function myRides() {
+    try {
+      const data = JSON.parse(localStorage.getItem(MY_RIDES_KEY) || "{}");
+      return data && typeof data === "object" ? data : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function keepRide(id, token) {
+    const mine = myRides();
+    if (token) mine[id] = token;
+    else delete mine[id];
+    try {
+      localStorage.setItem(MY_RIDES_KEY, JSON.stringify(mine));
+    } catch (e) {
+      // Private mode: the post can still be changed with the link.
+    }
   }
 
   // ---------- demo mode ----------
@@ -61,9 +87,65 @@
     return new Promise((resolve) => setTimeout(() => resolve(value), 350));
   }
 
+  // The demo board: invented posts, then whatever is added in this browser. Here the secret is kept
+  // as it is; the sheet keeps only its fingerprint.
+  function loadRides() {
+    try {
+      const data = JSON.parse(localStorage.getItem(RIDES_DEMO_KEY) || "null");
+      if (Array.isArray(data)) return data;
+    } catch (e) {
+      // Start again from the seed.
+    }
+    return JSON.parse(JSON.stringify(W.demo.rides || []));
+  }
+
+  function saveRides(list) {
+    try {
+      localStorage.setItem(RIDES_DEMO_KEY, JSON.stringify(list));
+    } catch (e) {
+      // Private mode: changes last until the page is closed.
+    }
+  }
+
+  function randomHex(bytes) {
+    const a = new Uint8Array(bytes);
+    crypto.getRandomValues(a);
+    return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  const publicRide = (r) => ({ id: r.id, kind: r.kind, name: r.name, from: r.from, legs: r.legs, seats: r.seats, when: r.when, note: r.note, phone: r.phone, at: r.at });
+
+  function demoRide(action, body) {
+    const list = loadRides();
+    if (action === "coches") return later({ ok: true, items: list.map(publicRide) });
+    if (action === "coche") {
+      const checked = Rules.ride(body, false);
+      if (!checked.ride) return later(Object.assign({ ok: false }, checked));
+      const id = randomHex(5);
+      const token = randomHex(16);
+      list.push(Object.assign({ id, at: new Date().toISOString(), key: token }, checked.ride));
+      saveRides(list);
+      return later({ ok: true, id, token });
+    }
+    const i = list.findIndex((r) => r.id === String(body.id || ""));
+    if (i < 0) return later({ ok: false, reason: "not-found" });
+    if (!body.token || list[i].key !== body.token) return later({ ok: false, reason: "not-yours" });
+    if (action === "coche-borrar") {
+      list.splice(i, 1);
+      saveRides(list);
+      return later({ ok: true });
+    }
+    const checked = Rules.ride(body, true);
+    if (!checked.ride) return later(Object.assign({ ok: false }, checked));
+    Object.assign(list[i], checked.ride);
+    saveRides(list);
+    return later({ ok: true });
+  }
+
   // Mirrors backend/codigo.js action by action.
   function demo(action, body) {
     if (body.website) return later({ ok: true });
+    if (/^coche/.test(action)) return demoRide(action, body);
     const data = loadDemo();
     const bank = { iban: W.demo.bank.iban, holder: W.demo.bank.holder };
 
@@ -100,7 +182,7 @@
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     const timer = controller && setTimeout(() => controller.abort(), TIMEOUT);
     // A plain-text body keeps this a "simple" request: Apps Script cannot answer a CORS preflight.
-    const request = action === "regalos" || action === "descuentos"
+    const request = action === "regalos" || action === "descuentos" || action === "coches"
       ? fetch(`${ENDPOINT}?action=${action}`, { signal: controller && controller.signal })
       : fetch(ENDPOINT, { method: "POST", body: JSON.stringify(Object.assign({ action }, body)), signal: controller && controller.signal });
     return request
@@ -124,12 +206,34 @@
     rsvp: (fields) => send("rsvp", fields).then((r) => remember(Rules.rsvp(fields).rsvp?.name ?? fields.name, r)),
     lookup: (fields) => send("lookup", fields).then((r) => remember(fields.name, r)),
 
+    // The car-share board. Changing or deleting a post sends the secret this phone keeps for it.
+    rides: () => send("coches", {}),
+    rideCreate: (fields) => send("coche", fields).then((r) => {
+      if (r.ok && r.id && r.token) keepRide(r.id, r.token);
+      return r;
+    }),
+    rideEdit: (id, fields) => send("coche-editar", Object.assign({}, fields, { id, token: myRides()[id] || "" })),
+    rideDelete: (id) => send("coche-borrar", { id, token: myRides()[id] || "" }).then((r) => {
+      if (r.ok) keepRide(id, "");
+      return r;
+    }),
+    isMine: (id) => !!myRides()[id],
+    myRideIds: () => Object.keys(myRides()),
+    // The link a guest sends themselves: opening it on any phone makes the post theirs there too.
+    rideLink: (id) => {
+      const token = myRides()[id];
+      return token ? `${location.href.split("#")[0]}#coche=${id}.${token}` : "";
+    },
+    claimRide: (id, token) => keepRide(id, token),
+
     // Demo only: what the couple would see in the sheet. In the real web they open the sheet.
     ledger: () => Promise.resolve(loadDemo()),
     resetDemo() {
       try {
         localStorage.removeItem(DEMO_KEY);
         localStorage.removeItem(GUEST_KEY);
+        localStorage.removeItem(RIDES_DEMO_KEY);
+        localStorage.removeItem(MY_RIDES_KEY);
       } catch (e) {
         // Nothing stored.
       }

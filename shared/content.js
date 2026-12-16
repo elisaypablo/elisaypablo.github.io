@@ -105,6 +105,13 @@ window.WEDDING = {
     },
   ],
 
+  // The car-share board, under "Cómo llegar". Places suggested when typing where one leaves from.
+  rides: {
+    title: "Compartir coche",
+    intro: "Si venís en coche y os sobra sitio, o si os vendría bien que os acercaran, apuntaos aquí. Solo lo ven los invitados.",
+    places: ["El Puerto de Santa María", "Jerez de la Frontera", "Cádiz", "Sevilla", "Madrid", "Málaga", "Córdoba", "Granada", "Huelva", "Rota", "Chiclana", "Sanlúcar de Barrameda"],
+  },
+
   stay: {
     intro: "Para que solo tengáis que preocuparos de pasarlo bien",
     disclaimer: "Recomendaciones de ejemplo, buscadas para el prototipo. Tiempos y precios aproximados; Elisa y Pablo las revisarán.",
@@ -305,6 +312,15 @@ window.WEDDING = {
         howToBook: "En su web, con el código en «Código promocional».", deadline: "2027-04-30", url: "https://www.example.com" },
       { name: "Apartamentos de ejemplo (inventados)", discount: "Desayuno incluido", code: "",
         howToBook: "Llamando por teléfono y diciendo que venís a la boda de Elisa y Pablo.", deadline: "", url: "" },
+    ],
+    // Invented posts for the car-share board. No phones: in the demo, "write" opens WhatsApp's
+    // contact picker rather than anybody's real number.
+    rides: [
+      { id: "ej-marta", kind: "ofrece", name: "Marta G. (ejemplo)", from: "Sevilla", legs: "ida-vuelta", seats: 3, when: "Saldría sobre las 15:00", note: "Volvemos a Sevilla esa misma noche, después de la cena.", phone: "", at: "2026-12-01T10:00:00.000Z" },
+      { id: "ej-javi", kind: "ofrece", name: "Javi y Lucía (ejemplo)", from: "Madrid", legs: "ida", seats: 2, when: "El viernes por la tarde", note: "", phone: "", at: "2026-12-02T10:00:00.000Z" },
+      { id: "ej-carmen", kind: "busca", name: "Carmen R. (ejemplo)", from: "Sevilla", legs: "ida-vuelta", seats: 1, when: "", note: "Sin coche y sin prisa: me adapto.", phone: "", at: "2026-12-03T10:00:00.000Z" },
+      { id: "ej-pedro", kind: "busca", name: "Pedro S. (ejemplo)", from: "Jerez", legs: "vuelta", seats: 2, when: "Después de la fiesta", note: "Dormimos en Jerez, no en El Puerto.", phone: "", at: "2026-12-04T10:00:00.000Z" },
+      { id: "ej-ana", kind: "ofrece", name: "Ana P. (ejemplo)", from: "Cádiz", legs: "ida-vuelta", seats: 0, when: "", note: "", phone: "", at: "2026-12-05T10:00:00.000Z" },
     ],
     seed: {
       rsvps: [

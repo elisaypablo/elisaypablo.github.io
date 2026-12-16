@@ -2255,6 +2255,256 @@ label.choice:has(input:checked) {
   overflow: hidden;
 }
 
+/* ---------- the car-share board, under "Cómo llegar" (coches.js) ---------- */
+
+.rides {
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.rides-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.rides-intro {
+  margin: 0 0 1rem;
+  color: var(--ink-2);
+}
+
+/* What is being shared, at a glance. */
+.rides-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 1rem;
+  color: var(--ink-2);
+}
+
+.rides-count strong {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  color: var(--wheat-ink);
+}
+
+.rides-match,
+.rides-claimed,
+.ride-saved {
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 4px solid var(--sage-deep);
+  border-radius: 0 0.8rem 0.8rem 0;
+  background: var(--sage-mist);
+}
+
+.rides-match p,
+.ride-saved p {
+  margin: 0 0 0.5rem;
+}
+
+.rides-match p:last-child,
+.ride-saved p:last-child {
+  margin-bottom: 0;
+}
+
+.ride-saved:focus {
+  outline: none;
+}
+
+.ride-saved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.rides-new {
+  margin: 0 0 1.25rem;
+}
+
+.rides-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.chip {
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 2px solid var(--rule);
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--ink);
+  font: 400 1rem/1.2 var(--body);
+  cursor: pointer;
+}
+
+.chip span {
+  color: var(--ink-2);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--sage-deep);
+  background: var(--sage-mist);
+  font-weight: 700;
+}
+
+.rides-list {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .rides-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ride.is-editing {
+    grid-column: 1 / -1;
+  }
+}
+
+.ride {
+  padding: 1rem 1.15rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-left: 5px solid var(--wheat);
+  border-radius: 1rem;
+  background: var(--card);
+  scroll-margin-top: calc(var(--bar) + 1rem);
+}
+
+/* Offers in wheat, requests in sage: the two sides of the board read apart at a glance. */
+.ride-busca {
+  border-left-color: var(--sage-light);
+}
+
+.ride.is-mine {
+  border-color: var(--sage-deep);
+  border-left-color: var(--sage-deep);
+}
+
+.ride.is-full {
+  opacity: 0.7;
+}
+
+.ride.is-editing {
+  border-left-color: var(--sage-deep);
+}
+
+.ride p {
+  margin: 0 0 0.35rem;
+}
+
+.ride-kind {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--wheat-ink);
+}
+
+.ride-busca .ride-kind {
+  color: var(--sage-deep);
+}
+
+.ride-name {
+  margin: 0 0 0.2rem;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ride-tag {
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--sage-deep);
+  color: #FFFFFF;
+  font: 700 0.85rem/1.4 var(--body);
+  vertical-align: 0.2em;
+}
+
+.ride-route {
+  color: var(--ink-2);
+}
+
+.ride-note {
+  font-style: italic;
+}
+
+.ride-fit {
+  color: var(--sage-deep);
+  font-weight: 700;
+}
+
+.ride-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.6rem !important;
+}
+
+.ride-ask {
+  font-weight: 700;
+}
+
+.btn-quiet {
+  border-color: var(--sage-deep);
+  background: transparent;
+  color: var(--sage-deep);
+}
+
+.btn-quiet:hover:not(:disabled) {
+  border-color: var(--sage-deep);
+  background: var(--sage-mist);
+  color: var(--sage-deep);
+}
+
+.ride-form {
+  margin: 0 0 1.25rem;
+}
+
+.ride .ride-form {
+  margin: 0;
+}
+
+.ride-form-title {
+  margin: 0 0 0.85rem;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+label.choice.consent {
+  align-items: flex-start;
+  font-size: 1rem;
+}
+
+.consent input {
+  margin-top: 0.15rem;
+}
+
+.ride-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.rides-help {
+  margin-top: 0.5rem;
+}
+
 /* ---------- hotel discounts, at the top of "Dónde dormir" ---------- */
 
 .discounts {

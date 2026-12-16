@@ -721,7 +721,8 @@
           <p>${esc(o.text)}</p>
           ${o.url ? external(o.url, "Más información", "more") : ""}
         </li>`).join("")}</ul>
-      </div>`).join("")}`;
+      </div>`).join("")}
+      <div class="rides" id="coches" aria-live="polite"></div>`;
   }
 
   function stay() {

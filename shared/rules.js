@@ -1,4 +1,4 @@
-// Gift-list and RSVP rules, written once and used in two places: by the web in demo mode, and by
+// Gift-list, RSVP and car-share rules, written once and used in two places: by the web in demo mode, and by
 // the Google Apps Script backend, where this same file is pasted as reglas.gs.
 // Plain functions only: nothing here may touch window, the DOM or SpreadsheetApp.
 var Rules = (function () {
@@ -149,6 +149,77 @@ var Rules = (function () {
     return { rsvp: out };
   }
 
+  // ---------- the car-share board ----------
+
+  // A post: someone who offers seats in their car, or someone who would like one. Public to the
+  // guests, so only what is needed: a short name, where from, which way, how many, a phone to write
+  // to (shown only with the guest's consent), a note.
+  var RIDE_KINDS = ["ofrece", "busca"];
+  var RIDE_LEGS = ["ida", "vuelta", "ida-vuelta"];
+  var RIDE_FROM_MAX = 60;
+  var RIDE_WHEN_MAX = 80;
+  var RIDE_NOTE_MAX = 280;
+  var RIDE_SEATS_MAX = 8;
+
+  // Returns { ride } or { reason, field }. An offer may be edited down to 0 seats: it then reads "full".
+  function ride(input, editing) {
+    var kind = RIDE_KINDS.indexOf(input.kind) >= 0 ? input.kind : "";
+    if (!kind) return { reason: "missing", field: "kind" };
+    var name = line(input.name, NAME_MAX);
+    if (!name) return { reason: "missing", field: "name" };
+    var from = line(input.from, RIDE_FROM_MAX);
+    if (!from) return { reason: "missing", field: "from" };
+    var legs = RIDE_LEGS.indexOf(input.legs) >= 0 ? input.legs : "";
+    if (!legs) return { reason: "missing", field: "legs" };
+    var seats = Number(String(input.seats == null ? "" : input.seats).trim());
+    var least = kind === "ofrece" && editing ? 0 : 1;
+    if (!(isFinite(seats) && Math.floor(seats) === seats && seats >= least && seats <= RIDE_SEATS_MAX)) {
+      return { reason: "seats", field: "seats" };
+    }
+    var tel = phone(input.phone);
+    if (!tel) return { reason: tel === null ? "phone" : "missing", field: "phone" };
+    if (input.consent !== true && input.consent !== "si") return { reason: "consent", field: "consent" };
+    return {
+      ride: {
+        kind: kind,
+        name: name,
+        from: from,
+        legs: legs,
+        seats: seats,
+        when: line(input.when, RIDE_WHEN_MAX),
+        note: block(input.note, RIDE_NOTE_MAX),
+        phone: tel,
+      },
+    };
+  }
+
+  // "Desde Sevilla", "sevilla " and "Sevilla capital" are the same place for matching.
+  function placeKey(from) {
+    return sameName(from).replace(/^desde\s+/, "").replace(/[^a-z0-9ñ ]/g, "").trim();
+  }
+
+  function samePlace(a, b) {
+    var ka = placeKey(a);
+    var kb = placeKey(b);
+    if (!ka || !kb) return false;
+    return ka === kb || ka.indexOf(kb + " ") === 0 || kb.indexOf(ka + " ") === 0;
+  }
+
+  // "Ida y vuelta" meets either way; otherwise the same way.
+  function legsMeet(a, b) {
+    return a === "ida-vuelta" || b === "ida-vuelta" || a === b;
+  }
+
+  // The posts that could solve this one: the other kind, from the same place, the same way, and an
+  // offer with at least one seat free.
+  function rideMatches(post, all) {
+    return all.filter(function (other) {
+      if (other.id === post.id || other.kind === post.kind) return false;
+      var offer = post.kind === "ofrece" ? post : other;
+      return offer.seats > 0 && samePlace(post.from, other.from) && legsMeet(post.legs, other.legs);
+    });
+  }
+
   return {
     FREE: FREE,
     NAME_MAX: NAME_MAX,
@@ -162,5 +233,11 @@ var Rules = (function () {
     concept: concept,
     gift: gift,
     rsvp: rsvp,
+    RIDE_KINDS: RIDE_KINDS,
+    RIDE_LEGS: RIDE_LEGS,
+    RIDE_SEATS_MAX: RIDE_SEATS_MAX,
+    ride: ride,
+    samePlace: samePlace,
+    rideMatches: rideMatches,
   };
 })();
