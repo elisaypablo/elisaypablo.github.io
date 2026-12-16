@@ -101,11 +101,6 @@ body {
   transition: background-color 0.9s ease;
 }
 
-.has-envelope,
-.has-envelope body {
-  overflow: hidden;
-}
-
 a {
   color: var(--sage-deep);
   text-decoration-thickness: 1px;
@@ -242,261 +237,100 @@ p {
   cursor: pointer;
 }
 
-/* ---------- the envelope: sage green, a gold wax seal, a cotton card inside ---------- */
+/* ---------- the invitation opens: the card's cover lifts on its own as the page loads ---------- */
 
-.envelope {
-  display: none;
-}
-
-.has-envelope .envelope {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem 1rem;
-  overflow: auto;
-  background: radial-gradient(ellipse at 50% 35%, #FBF8F1 0%, #F1ECDF 65%, #E6E0CF 100%);
-  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
-}
-
-.envelope:focus {
-  outline: none;
-}
-
-.envelope.is-out {
-  opacity: 0;
-  visibility: hidden;
-}
-
-.envelope-scene {
-  display: grid;
-  justify-items: center;
-  gap: 0.9rem;
-  width: min(100%, 23rem);
-  text-align: center;
-}
-
-.envelope-to {
-  margin: 0 0 3.5rem;
-  font-family: var(--serif);
-  font-size: 1.35rem;
-  font-style: italic;
-  color: var(--ink);
-}
-
-.envelope-body {
+/* The cover: the same cotton card, the couple's monogram pressed into it. It sits over the inside of
+   the invitation, hinged at the top, and lifts away like the front of a folded card (app.js, letter()).
+   Never with reduced motion or when arriving at a section, and never in the way: it lets clicks
+   through, and screen readers skip it. */
+.invite {
   position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  perspective: 900px;
 }
 
-@supports not (aspect-ratio: 1) {
-  .envelope-body {
-    height: 15rem;
-  }
-}
-
-.envelope-back,
-.envelope-pocket,
-.envelope-flap,
-.envelope-letter {
+.invite-cover {
   position: absolute;
-}
-
-.envelope-back {
-  inset: 0;
-  border-radius: 4px;
-  background: #66775F;
-  box-shadow: 0 1.5rem 3rem rgba(43, 58, 46, 0.28);
-}
-
-.envelope-letter {
-  z-index: 1;
-  inset: 6% 5% 4%;
-  display: grid;
-  place-content: start center;
-  justify-items: center;
-  gap: 0.1rem;
-  padding-top: 0.6rem;
-  transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.3, 1) 0.35s;
-}
-
-.envelope-names {
-  font-family: var(--script);
-  font-size: 2.1rem;
-  line-height: 1.1;
-  color: var(--ink-names);
-}
-
-.envelope-names .y {
-  font-size: 0.6em;
-}
-
-.envelope-date {
-  font-family: var(--serif);
-  font-size: 1rem;
-  letter-spacing: 0.18em;
-  color: var(--ink-2);
-}
-
-.envelope-sprig {
-  width: 5.5rem;
-  height: auto;
-  margin-top: 0.2rem;
-  color: var(--sage);
-}
-
-/* Cotton-paper texture on the sage card stock: two soft side flaps over the bottom one. */
-.envelope-pocket {
-  z-index: 2;
-  inset: 0;
-  border-radius: 4px;
-  background:
-    linear-gradient(to top right, #8A9B87 49.6%, transparent 50%) left bottom / 51% 100% no-repeat,
-    linear-gradient(to top left, #8A9B87 49.6%, transparent 50%) right bottom / 51% 100% no-repeat,
-    #7B8C78;
-  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
-}
-
-.envelope-flap {
   z-index: 3;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 60%;
-  background: linear-gradient(to bottom, #829380, #6F806C);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: top center;
-  transition: transform 0.6s ease, z-index 0s linear 0.3s;
+  inset: -10px;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
 }
 
-.is-open .envelope-flap {
-  z-index: 0;
-  transform: rotateX(180deg);
-}
-
-.is-open .envelope-letter {
-  transform: translateY(-50%);
-}
-
-/* Once the seal breaks, the words step aside for the flap and the letter. */
-.envelope-to,
-.envelope-hint {
-  transition: opacity 0.3s ease;
-}
-
-.is-breaking .envelope-to,
-.is-breaking .envelope-hint {
-  opacity: 0;
-}
-
-.is-out .envelope-scene {
-  transform: scale(1.04);
-  transition: transform 0.6s ease;
-}
-
-/* The gold wax seal sits on the tip of the flap and breaks in two. */
-.seal {
+.cover-face {
   position: absolute;
-  z-index: 4;
-  top: 60%;
-  left: 50%;
-  width: 5.25rem;
-  height: 5.25rem;
-  margin: -2.625rem 0 0 -2.625rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-  animation: seal-breathe 2.6s ease-in-out infinite;
-}
-
-.seal:focus-visible {
-  outline-offset: 5px;
-}
-
-.is-breaking .seal {
-  animation: none;
-}
-
-/* Each half is a little larger than the seal, so the clip does not cut the seal's shadow square. */
-.seal-half {
-  position: absolute;
-  inset: -0.6rem;
-  transition: transform 0.55s cubic-bezier(0.3, 0.6, 0.3, 1), opacity 0.4s ease 0.2s;
-}
-
-.seal-left {
-  clip-path: polygon(0 0, 54% 0, 46% 30%, 57% 55%, 44% 78%, 52% 100%, 0 100%);
-}
-
-.seal-right {
-  clip-path: polygon(54% 0, 100% 0, 100% 100%, 52% 100%, 44% 78%, 57% 55%, 46% 30%);
-}
-
-.seal-face {
-  position: absolute;
-  inset: 0.6rem;
+  inset: 0;
   display: grid;
   place-items: center;
-  border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%;
-  background: radial-gradient(circle at 35% 30%, #F0DA9C 0%, #CFA954 45%, #9C7A31 100%);
-  box-shadow:
-    inset 0 0 0 5px rgba(122, 90, 30, 0.45),
-    inset 0 0 0 7px rgba(255, 240, 200, 0.35),
-    0 4px 10px rgba(60, 45, 15, 0.35);
+  backface-visibility: hidden;
 }
 
-/* The monogram (app.js, drawMonograms): drawn once its font is in, so it fades in rather than jumps. */
-.mono-svg {
+/* Inside the cover, a shade darker: paper in its own shadow. */
+.cover-back {
+  transform: rotateX(180deg);
+  filter: brightness(0.93) drop-shadow(0 0.3rem 0.5rem rgba(60, 70, 50, 0.12));
+}
+
+.cover-mono {
   display: block;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  animation: mono-in 0.35s ease both;
+  width: 62%;
+  aspect-ratio: 1;
 }
 
-@keyframes mono-in {
+.invite-cover.is-opening {
+  animation: cover-lift 1.25s cubic-bezier(0.55, 0.05, 0.3, 1) forwards;
+}
+
+@keyframes cover-lift {
   from {
+    transform: perspective(950px) rotateX(0);
+  }
+  12% {
+    /* A breath as the fold gives. */
+    transform: perspective(950px) rotateX(-6deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: perspective(950px) rotateX(178deg);
     opacity: 0;
   }
 }
 
-.is-breaking .seal-left {
+/* While the cover is closed, what is printed inside waits; then it is set, line by line: the kicker
+   draws in from wide letter-spacing, the names are written in ink, the date and the town follow. */
+.ink-pending .invite .kicker,
+.ink-pending .invite .date,
+.ink-pending .invite .town {
   opacity: 0;
-  transform: translate(-1.5rem, 0.8rem) rotate(-24deg);
 }
 
-.is-breaking .seal-right {
-  opacity: 0;
-  transform: translate(1.5rem, 1rem) rotate(20deg);
+.invite:has(.is-writing) .kicker {
+  animation: kicker-set 1.1s cubic-bezier(0.25, 0.6, 0.3, 1) both;
 }
 
-@keyframes seal-breathe {
-  50% {
-    transform: scale(1.05);
+.invite:has(.is-writing) .date,
+.invite:has(.is-writing) .town {
+  animation: line-set 0.8s ease 1.9s both;
+}
+
+.invite:has(.is-writing) .town {
+  animation-delay: 2.1s;
+}
+
+@keyframes kicker-set {
+  from {
+    opacity: 0;
+    letter-spacing: 0.7em;
+    filter: blur(2px);
   }
 }
 
-.envelope-hint {
-  margin: 1.5rem 0 0;
-  font-size: 1.125rem;
-  color: var(--ink);
-}
-
-.envelope-skip {
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  border: 0;
-  background: none;
-  color: var(--sage-deep);
-  font: 700 1.0625rem var(--body);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
+@keyframes line-set {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
 }
 
 /* ---------- prototype bar and sticky nav ---------- */
@@ -863,7 +697,7 @@ p {
   }
 }
 
-/* The wreath blooms like wet paint when the envelope opens: a soft-edged mask spreads out from
+/* The wreath blooms like wet paint when the invitation opens: a soft-edged mask spreads out from
    behind the names. Only the mask moves; the watercolour filter is drawn once. */
 @supports ((mask-image: radial-gradient(#000, #000)) or (-webkit-mask-image: radial-gradient(#000, #000))) {
   .ink-pending .wreath,
@@ -978,7 +812,7 @@ p {
   }
 }
 
-/* The egret: crosses the sky once when the envelope opens, never with reduced motion. */
+/* The egret: crosses the sky once when the invitation opens, never with reduced motion. */
 .heron {
   position: absolute;
   z-index: 1;
@@ -1085,10 +919,6 @@ p {
 .plant .fill,
 .ornament .fill,
 .bouquet .fill,
-.envelope-sprig .fill {
-  fill: currentColor;
-  fill-opacity: 0.35;
-}
 
 .plant-margarita .core {
   fill: var(--wheat);

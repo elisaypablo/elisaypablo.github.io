@@ -6,23 +6,17 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>Prototipo B · Relato</title>
   <script>
-    // Decided before the first paint, so the envelope never flashes in or out. It shows on the first
-    // visit only, never with reduced motion or when arriving at a section link, and the page never
-    // depends on it: if app.js has not taken over once the page has loaded, it simply goes away.
+    // Decided before the first paint. The invitation opens on its own as the page loads (app.js), never
+    // with reduced motion or when arriving at a section link, and the page never depends on it: if
+    // app.js has not taken over once the page has loaded, everything shows as it is.
     (function () {
       var root = document.documentElement;
       var still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      var seen = false;
-      try {
-        seen = localStorage.getItem("boda-b-sobre-v1") === "abierto";
-      } catch (e) {
-        seen = false;
-      }
       root.className += still ? " still" : " ink-pending";
-      if (!still && !seen && !location.hash) root.className += " has-envelope";
+      if (!still && !location.hash) root.className += " has-letter";
       function failsafe() {
         if (window.__relato) return;
-        root.classList.remove("has-envelope");
+        root.classList.remove("has-letter");
         root.classList.remove("ink-pending");
       }
       window.addEventListener("load", function () { setTimeout(failsafe, 300); });
@@ -35,25 +29,6 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- The envelope: only visible while <html> has .has-envelope (see the script above). -->
-  <div class="envelope" id="envelope" role="dialog" aria-modal="true" aria-labelledby="envelope-title">
-    <div class="envelope-scene">
-      <p class="envelope-to" id="envelope-title">Una invitación para vosotros</p>
-      <div class="envelope-body">
-        <div class="envelope-back" aria-hidden="true"></div>
-        <div class="envelope-letter paper" aria-hidden="true"><span class="envelope-names">Elisa <span class="y">y</span> Pablo</span><span class="envelope-date">19 · 06 · 2027</span></div>
-        <div class="envelope-pocket" aria-hidden="true"></div>
-        <div class="envelope-flap" aria-hidden="true"></div>
-        <button class="seal" id="seal" type="button" aria-label="Abrir la invitación">
-          <span class="seal-half seal-left" aria-hidden="true"><span class="seal-face"></span></span>
-          <span class="seal-half seal-right" aria-hidden="true"><span class="seal-face"></span></span>
-        </button>
-      </div>
-      <p class="envelope-hint">Tocad el sello para abrirla</p>
-      <button class="envelope-skip" id="envelope-skip" type="button">Entrar sin abrir</button>
-    </div>
-  </div>
-
   <div class="page" id="page">
     <p class="proto-bar">Web en preparación, con datos de ejemplo</p>
 

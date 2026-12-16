@@ -1,4 +1,4 @@
-// Prototype B · Relato: the wedding day told as one long page, from the envelope to the night.
+// Prototype B · Relato: the wedding day told as one long page, from the invitation to the night.
 // Look: the couple's moodboard (cotton paper, ink botanicals, candles) over the marsh of El Puerto.
 // Content comes from shared/content.js; the gift list and the RSVP are shared/ui.js, as in A.
 (function () {
@@ -12,7 +12,6 @@
   const root = document.documentElement;
   const main = document.getElementById("main");
   const still = root.classList.contains("still"); // prefers-reduced-motion, decided in <head>
-  const ENVELOPE_KEY = "boda-b-sobre-v1";
 
   const [nameA, nameB] = W.couple.names;
   const coupleText = `${nameA} y ${nameB}`;
@@ -31,6 +30,8 @@
   const monoA = nameA[0];
   const monoB = nameB[0];
   let monoShape = null;
+  // Asked for at once: the cover of the invitation waits for it.
+  const monoFontReady = document.fonts ? document.fonts.load(`100px ${MONO.family}`).catch(() => {}) : Promise.resolve();
 
   function measureMonogram() {
     const NS = "http://www.w3.org/2000/svg";
@@ -84,8 +85,8 @@
 
   function monogramSvg(kind) {
     if (!monoShape) return "";
-    const inner = kind === "wax"
-      ? monoPressed(50, 50, 48, 1.2, WAX_INK)
+    const inner = kind === "paper"
+      ? monoPressed(50, 50, 84, 0.5, { ink: "#9A948A", dark: "rgba(80, 72, 60, 0.35)", light: "rgba(255, 252, 244, 0.9)" })
       : kind === "night"
         ? monoPressed(50, 50, 84, 1, { ink: "#D9C08A", dark: "rgba(0, 0, 0, 0.45)", light: "rgba(255, 244, 214, 0.18)" })
         : monoGroup(50, 50, 56, "currentColor");
@@ -124,7 +125,7 @@
   // Every place the monogram goes. Safe to call again: it redraws what is there.
   function drawMonograms() {
     if (!monoShape) return;
-    document.querySelectorAll(".seal-face").forEach((face) => { face.innerHTML = monogramSvg("wax"); });
+    document.querySelectorAll(".cover-mono").forEach((mark) => { mark.innerHTML = monogramSvg("paper"); });
     document.querySelectorAll(".bar-mark").forEach((mark) => { mark.innerHTML = monogramSvg("line"); });
     document.querySelectorAll(".closing-mono").forEach((mark) => { mark.innerHTML = monogramSvg("night"); });
     document.querySelectorAll(".rsvp-stamp").forEach((stamp) => { stamp.innerHTML = sealSvg("sello-confirmado"); });
@@ -370,7 +371,7 @@
 
   // The wreath in watercolour: olive, eucalyptus and gypsophila round an oval, open at the top.
   // One turbulence filter makes every edge bleed; it is applied once and never animated. The
-  // "bloom" when the envelope opens is a mask growing over it (style.css), so iOS stays smooth.
+  // "bloom" when the invitation opens is a mask growing over it (style.css), so iOS stays smooth.
   function wreath() {
     const cx = 160;
     const cy = 138;
@@ -448,7 +449,7 @@
     <ellipse cx="9" cy="20.5" rx="2.6" ry="3.2" fill="#6F846D"/>
   </svg>`;
 
-  // The wax seal as a drawing, for the stamp on a confirmed RSVP. Same gold as the seal, same monogram.
+  // A gold wax seal with the monogram pressed in: the stamp on a confirmed RSVP.
   function sealSvg(id) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
       <defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#F0DA9C"/><stop offset=".5" stop-color="#CFA954"/><stop offset="1" stop-color="#9C7A31"/></radialGradient></defs>
@@ -495,6 +496,7 @@
   function hero() {
     return `<div class="hero-text">
         <div class="invite paper">
+          ${root.classList.contains("has-letter") ? COVER : ""}
           <p class="kicker">Nos casamos</p>
           <div class="wreath-wrap">
             ${wreath()}
@@ -517,6 +519,12 @@
       </div>
       <svg class="heron" viewBox="0 0 120 60" aria-hidden="true">${HERON}</svg>`;
   }
+
+  // The front of the invitation: the monogram pressed into cotton, lifted away by letter().
+  const COVER = `<div class="invite-cover" aria-hidden="true">
+      <div class="cover-face cover-front paper"><span class="cover-mono"></span></div>
+      <div class="cover-face cover-back paper"></div>
+    </div>`;
 
   // A little egret, the white heron of the marsh, flying: neck tucked, legs trailing.
   const HERON = `<g fill="#FBFAF5" stroke="#6F7D73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
@@ -810,79 +818,40 @@
     document.getElementById("confirmar").innerHTML = rsvp();
     document.getElementById("preguntas").innerHTML = faq();
     document.getElementById("cierre").innerHTML = closing();
-    document.querySelector(".envelope-names").innerHTML = couple();
-    document.querySelector(".envelope-date").textContent = W.date.split("-").reverse().join(" · ");
-    document.querySelector(".envelope-letter").insertAdjacentHTML("beforeend", plant("olivo", "envelope-sprig"));
     document.title = `${coupleText} · Prototipo B`;
     drawMonograms();
   }
 
-  // ---------- the envelope ----------
-
-  function envelope() {
-    const box = document.getElementById("envelope");
-    const page = document.getElementById("page");
-    if (!root.classList.contains("has-envelope")) {
-      box.remove();
+  // ---------- the invitation opens ----------
+  // As the page loads, the card's cover (the monogram pressed into cotton) lifts like the front of a
+  // folded card, and what is printed inside is set: the kicker, the names in ink, the date. Nothing
+  // waits for it: the page can be read, scrolled and clicked from the first moment.
+  function letter() {
+    const cover = document.querySelector(".invite-cover");
+    if (!cover) {
+      root.classList.remove("has-letter");
       writeNames();
       return;
     }
-    const seal = document.getElementById("seal");
-    let state = "closed"; // → opening or skipping → done
-
-    // While it is closed the page behind is out of reach, for the keyboard and screen readers too.
-    page.inert = true;
-    page.setAttribute("aria-hidden", "true");
-
+    let done = false;
     function finish() {
-      if (state === "done") return;
-      state = "done";
-      try {
-        localStorage.setItem(ENVELOPE_KEY, "abierto");
-      } catch (e) {
-        // Private mode: the envelope will show again next time.
-      }
-      document.removeEventListener("keydown", onKey);
-      root.classList.remove("has-envelope");
-      page.inert = false;
-      page.removeAttribute("aria-hidden");
-      box.remove();
-      document.getElementById("nombres")?.focus({ preventScroll: true });
-      writeNames();
+      if (done) return;
+      done = true;
+      cover.remove();
+      root.classList.remove("has-letter");
     }
-
-    // The timings follow the transitions in style.css (the envelope block).
-    function open() {
-      if (state !== "closed") return;
-      state = "opening";
-      box.classList.add("is-breaking");
-      setTimeout(() => box.classList.add("is-open"), 350);
-      setTimeout(() => box.classList.add("is-out"), 1350);
-      setTimeout(finish, 1950);
+    // The timings follow cover-lift in style.css: the inside starts to show as the cover rises.
+    function lift() {
+      cover.classList.add("is-opening");
+      setTimeout(writeNames, 300);
+      cover.addEventListener("animationend", finish);
+      setTimeout(finish, 1800);
     }
-
-    function skip() {
-      if (state === "done" || state === "skipping") return;
-      state = "skipping";
-      box.classList.add("is-out");
-      setTimeout(finish, 450);
-    }
-
-    function onKey(e) {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      skip();
-    }
-
-    seal.addEventListener("click", open);
-    document.getElementById("envelope-skip").addEventListener("click", skip);
-    document.addEventListener("keydown", onKey);
-    // Focus goes to the envelope itself: screen readers announce it, and Tab reaches the seal next.
-    box.tabIndex = -1;
-    box.focus({ preventScroll: true });
+    // The monogram is seen for a moment first: once its font is in (at most 1.2 s), then half a second.
+    Promise.race([monoFontReady, new Promise((resolve) => setTimeout(resolve, 1200))]).then(() => setTimeout(lift, 500));
   }
 
-  // The names are written in ink once they can be seen: with the font loaded and the envelope open.
+  // The names are written in ink once they can be seen: with the font loaded and the cover lifted.
   function writeNames() {
     const names = document.getElementById("nombres");
     if (!names || !root.classList.contains("ink-pending")) return;
@@ -892,7 +861,7 @@
       centreNames();
       names.classList.add("is-writing");
       root.classList.remove("ink-pending");
-      // Once, as the envelope opens: an egret crosses the sky over the marsh.
+      // Once, as the invitation opens: an egret crosses the sky over the marsh.
       document.getElementById("inicio").classList.add("heron-go");
     });
   }
@@ -1325,14 +1294,14 @@
 
   // ---------- a few gypsophila florets drifting down ----------
 
-  // Very sparse: one every 8 to 16 seconds, never while the envelope is closed or the tab hidden.
+  // Very sparse: one every 8 to 16 seconds, never while the invitation is still closed or the tab hidden.
   // Purely decorative (aria-hidden, pointer-events: none) and never with reduced motion.
   function florets() {
     if (still) return;
     const shape = `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3"/><circle cx="5.5" cy="7" r="2.4"/><circle cx="14.5" cy="7.5" r="2.4"/><circle cx="7" cy="14.5" r="2.4"/><circle cx="13.5" cy="14" r="2.4"/></svg>`;
     function drop() {
       setTimeout(drop, 8000 + Math.random() * 8000);
-      if (document.hidden || root.classList.contains("has-envelope")) return;
+      if (document.hidden || root.classList.contains("has-letter")) return;
       const el = document.createElement("span");
       el.className = "floret";
       el.setAttribute("aria-hidden", "true");
@@ -1405,11 +1374,10 @@
   UI.setup({ rsvpHref: "#confirmar", giftsHref: "#regalos", coupleHref: null, photo: [480, 360], busHref: "#lugares", onGuestChange: guestChanged });
   safe(render);
   try {
-    envelope();
+    letter();
   } catch (err) {
-    root.classList.remove("has-envelope", "ink-pending");
-    document.getElementById("page").inert = false;
-    document.getElementById("page").removeAttribute("aria-hidden");
+    root.classList.remove("has-letter", "ink-pending");
+    document.querySelector(".invite-cover")?.remove();
     setTimeout(() => { throw err; });
   }
   window.__relato = true; // the failsafe in <head> can stand down
@@ -1425,9 +1393,8 @@
   safe(centreNames);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => safe(centreNames));
   window.addEventListener("resize", debounce(() => safe(centreNames), 150));
-  // The monogram, once its font is in. A slow font must not leave the seal blank: after three seconds
+  // The monogram, once its font is in. A slow font must not leave the cover blank: after three seconds
   // it is set with what there is, and set again if the font arrives later.
-  const monoFont = document.fonts ? document.fonts.load(`100px ${MONO.family}`) : Promise.resolve();
-  Promise.race([monoFont, new Promise((resolve) => setTimeout(resolve, 3000))]).then(() => safe(setMonograms));
-  monoFont.then(() => { if (monoShape) safe(setMonograms); }, () => {});
+  Promise.race([monoFontReady, new Promise((resolve) => setTimeout(resolve, 3000))]).then(() => safe(setMonograms));
+  monoFontReady.then(() => { if (monoShape) safe(setMonograms); });
 })();
