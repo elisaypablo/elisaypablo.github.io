@@ -439,7 +439,11 @@ p {
 }
 
 @media (min-width: 64rem) {
+  /* The sections sit on the page's axis, the same as the invitation and every heading; the mark
+     keeps the left, balanced by an empty column of its width on the right. */
   .bar {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
     padding: 0.35rem max(1.5rem, (100% - var(--wide)) / 2);
   }
 
@@ -455,10 +459,11 @@ p {
   .bar.is-open .bar-links {
     position: static;
     display: flex;
+    grid-column: 2;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 0 1.25rem;
-    margin-left: auto;
+    margin: 0;
     padding: 0;
     border: 0;
     background: none;
