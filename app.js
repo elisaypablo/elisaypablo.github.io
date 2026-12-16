@@ -22,8 +22,119 @@
     return `${esc(a)} <span class="y">y</span> ${esc(b)}`;
   }
 
-  function monogram() {
-    return `<span class="mono">${couple(nameA[0], nameB[0])}</span>`;
+  // ---------- the monogram ----------
+  // The couple's logo, chosen on sellos.html: their initials in Great Vibes, the second down and to the
+  // right of the first, interlaced. It can only be set once the font is in: the second letter is placed
+  // by the first one's measured box, and every copy is centred on the ink (a script capital's type box
+  // is mostly empty below, so centring the box lifts the letters off centre).
+  const MONO = { family: "'Great Vibes', 'Pinyon Script', cursive", across: 0.36, down: 0.44 };
+  const monoA = nameA[0];
+  const monoB = nameB[0];
+  let monoShape = null;
+
+  function measureMonogram() {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("style", "position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden");
+    svg.setAttribute("aria-hidden", "true");
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("font-family", MONO.family);
+    g.setAttribute("font-size", "100");
+    svg.appendChild(g);
+    document.body.appendChild(svg);
+    const letter = (ch) => {
+      const t = document.createElementNS(NS, "text");
+      t.textContent = ch;
+      g.appendChild(t);
+      return t.getBBox();
+    };
+    const eb = letter(monoA);
+    const pb = letter(monoB);
+    svg.remove();
+    const bx = eb.x + eb.width * MONO.across - pb.x;
+    const by = eb.height * MONO.down;
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = `100px ${MONO.family}`;
+    const ma = ctx.measureText(monoA);
+    const mb = ctx.measureText(monoB);
+    const left = Math.min(-ma.actualBoundingBoxLeft, bx - mb.actualBoundingBoxLeft);
+    const right = Math.max(ma.actualBoundingBoxRight, bx + mb.actualBoundingBoxRight);
+    const top = Math.min(-ma.actualBoundingBoxAscent, by - mb.actualBoundingBoxAscent);
+    const bottom = Math.max(ma.actualBoundingBoxDescent, by + mb.actualBoundingBoxDescent);
+    return { bx, by, cx: (left + right) / 2, cy: (top + bottom) / 2, side: Math.max(right - left, bottom - top) };
+  }
+
+  const r2 = (n) => Math.round(n * 1000) / 1000;
+
+  // The two letters, their ink centred on (cx, cy), the longer side of the ink `size` units long.
+  function monoGroup(cx, cy, size, fill, cls = "") {
+    const m = monoShape;
+    const s = size / m.side;
+    return `<g class="mono-ink${cls}" fill="${fill}" font-family="${MONO.family}" font-size="100" transform="translate(${r2(cx)} ${r2(cy)}) scale(${r2(s)}) translate(${r2(-m.cx)} ${r2(-m.cy)})"><text x="0" y="0">${esc(monoA)}</text><text x="${r2(m.bx)}" y="${r2(m.by)}">${esc(monoB)}</text></g>`;
+  }
+
+  // Pressed into wax or paper: a light edge below, a darker one above, the letters on top.
+  function monoPressed(cx, cy, size, edge, colours) {
+    return monoGroup(cx, cy + edge, size, colours.light, " mono-edge") +
+      monoGroup(cx, cy - edge * 0.64, size, colours.dark, " mono-edge") +
+      monoGroup(cx, cy, size, colours.ink);
+  }
+
+  const WAX_INK = { ink: "#6A4D1B", dark: "rgba(70, 48, 12, 0.4)", light: "rgba(255, 241, 205, 0.75)" };
+
+  function monogramSvg(kind) {
+    if (!monoShape) return "";
+    const inner = kind === "wax"
+      ? monoPressed(50, 50, 48, 1.2, WAX_INK)
+      : kind === "night"
+        ? monoPressed(50, 50, 84, 1, { ink: "#D9C08A", dark: "rgba(0, 0, 0, 0.45)", light: "rgba(255, 244, 214, 0.18)" })
+        : monoGroup(50, 50, 56, "currentColor");
+    return `<svg class="mono-svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${inner}</svg>`;
+  }
+
+  // The tab's icon: drawn on a canvas with the font already loaded (an SVG icon cannot load fonts).
+  function monoIcon() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#E6E0D5";
+    ctx.beginPath();
+    ctx.arc(32, 32, 32, 0, Math.PI * 2);
+    ctx.fill();
+    const m = monoShape;
+    const s = 43 / m.side;
+    ctx.translate(32, 32);
+    ctx.scale(s, s);
+    ctx.translate(-m.cx, -m.cy);
+    ctx.fillStyle = "#4E4A43";
+    ctx.font = `100px ${MONO.family}`;
+    ctx.fillText(monoA, 0, 0);
+    ctx.fillText(monoB, m.bx, m.by);
+    let icon = document.querySelector('link[rel="icon"]');
+    if (!icon) {
+      icon = document.createElement("link");
+      icon.rel = "icon";
+      document.head.appendChild(icon);
+    }
+    icon.type = "image/png";
+    icon.href = canvas.toDataURL("image/png");
+  }
+
+  // Every place the monogram goes. Safe to call again: it redraws what is there.
+  function drawMonograms() {
+    if (!monoShape) return;
+    document.querySelectorAll(".seal-face").forEach((face) => { face.innerHTML = monogramSvg("wax"); });
+    document.querySelectorAll(".bar-mark").forEach((mark) => { mark.innerHTML = monogramSvg("line"); });
+    document.querySelectorAll(".closing-mono").forEach((mark) => { mark.innerHTML = monogramSvg("night"); });
+    document.querySelectorAll(".rsvp-stamp").forEach((stamp) => { stamp.innerHTML = sealSvg("sello-confirmado"); });
+    monoIcon();
+    root.classList.add("mono-ready");
+  }
+
+  function setMonograms() {
+    monoShape = measureMonogram();
+    drawMonograms();
   }
 
   // One effect failing must never take the rest of the page with it. The error still surfaces
@@ -337,14 +448,14 @@
     <ellipse cx="9" cy="20.5" rx="2.6" ry="3.2" fill="#6F846D"/>
   </svg>`;
 
-  // The wax seal as a drawing: the tab icon and the stamp on a confirmed RSVP. Same gold as the seal.
+  // The wax seal as a drawing, for the stamp on a confirmed RSVP. Same gold as the seal, same monogram.
   function sealSvg(id) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
       <defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#F0DA9C"/><stop offset=".5" stop-color="#CFA954"/><stop offset="1" stop-color="#9C7A31"/></radialGradient></defs>
       <path fill="url(#${id})" d="M32 2c6 0 9 3 14 4s9 5 11 10 5 9 5 16-3 11-5 16-6 9-11 11-8 3-14 3-10-2-15-4S8 52 6 47 2 38 2 32s2-11 4-16S12 7 17 5s9-3 15-3z"/>
       <circle cx="32" cy="32" r="22" fill="none" stroke="#7A5A1E" stroke-opacity=".45" stroke-width="1.6"/>
       <circle cx="32" cy="32" r="19.5" fill="none" stroke="#FFF3D0" stroke-opacity=".45" stroke-width="1"/>
-      <text x="32" y="38.5" text-anchor="middle" font-family="'Pinyon Script', 'Snell Roundhand', Georgia, serif" font-size="19" fill="#6E5220">${esc(nameA[0])}<tspan font-family="Fraunces, Georgia, serif" font-style="italic" font-size="12" dx="1.5" dy="-1">y</tspan><tspan dx="1.5" dy="1">${esc(nameB[0])}</tspan></text>
+      ${monoShape ? monoPressed(32, 32, 27, 0.7, WAX_INK) : ""}
     </svg>`;
   }
 
@@ -684,6 +795,7 @@
       <p class="closing-names">${couple()}</p>
       <p>${esc(capitalise(U.longDate(W.date)))}<br>${esc(W.town)} · ${esc(W.region)}</p>
       <p>${external(U.whatsappLink(W.contact.whatsapp, `¡Hola, ${nameA} y ${nameB}! Tengo una duda sobre la boda: `), "¿Dudas? Escribidnos por WhatsApp", "btn btn-night")}</p>
+      <span class="closing-mono" role="img" aria-label="${esc(monoA)} y ${esc(monoB)}"></span>
       <p class="note">${esc(W.credits)}</p>
       `;
   }
@@ -698,18 +810,11 @@
     document.getElementById("confirmar").innerHTML = rsvp();
     document.getElementById("preguntas").innerHTML = faq();
     document.getElementById("cierre").innerHTML = closing();
-    document.querySelector(".bar-mark").innerHTML = monogram();
-    document.querySelectorAll(".seal-face").forEach((face) => { face.innerHTML = monogram(); });
     document.querySelector(".envelope-names").innerHTML = couple();
     document.querySelector(".envelope-date").textContent = W.date.split("-").reverse().join(" · ");
     document.querySelector(".envelope-letter").insertAdjacentHTML("beforeend", plant("olivo", "envelope-sprig"));
     document.title = `${coupleText} · Prototipo B`;
-    // The tab's icon: the wax seal, drawn here so it carries the couple's initials from content.js.
-    const icon = document.createElement("link");
-    icon.rel = "icon";
-    icon.type = "image/svg+xml";
-    icon.href = `data:image/svg+xml,${encodeURIComponent(sealSvg("icono"))}`;
-    document.head.appendChild(icon);
+    drawMonograms();
   }
 
   // ---------- the envelope ----------
@@ -1320,4 +1425,9 @@
   safe(centreNames);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => safe(centreNames));
   window.addEventListener("resize", debounce(() => safe(centreNames), 150));
+  // The monogram, once its font is in. A slow font must not leave the seal blank: after three seconds
+  // it is set with what there is, and set again if the font arrives later.
+  const monoFont = document.fonts ? document.fonts.load(`100px ${MONO.family}`) : Promise.resolve();
+  Promise.race([monoFont, new Promise((resolve) => setTimeout(resolve, 3000))]).then(() => safe(setMonograms));
+  monoFont.then(() => { if (monoShape) safe(setMonograms); }, () => {});
 })();
