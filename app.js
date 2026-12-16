@@ -771,7 +771,7 @@
   }
 
   function rsvp() {
-    return `${chapter("confirmar", "Contad con nosotros", "confirmar asistencia", `Nos ayudaría mucho que confirmarais antes del ${U.shortDate(W.rsvp.deadline)}.`, "olivo")}
+    return `${chapter("confirmar", "", "confirmar asistencia", `Nos ayudaría mucho que confirmarais antes del ${U.shortDate(W.rsvp.deadline)}.`, "olivo")}
       <div class="rsvp-wrap">
         <div class="rsvp-card" id="rsvp-slot">${UI.rsvpHtml()}</div>
         <div class="rsvp-stamp" aria-hidden="true">${sealSvg("sello-confirmado")}</div>
