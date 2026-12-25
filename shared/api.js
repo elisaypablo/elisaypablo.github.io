@@ -7,7 +7,11 @@
 
   const W = window.WEDDING;
   const ENDPOINT = (W.backend && W.backend.url) || "";
-  const DEMO_KEY = "boda-prototipo-v3"; // v3: one RSVP per guest
+  // The couple's look at their own list while the web is still a demo: opened with ?lista=hoja, the
+  // gifts and the hotel discounts come from the sheet. Only those two, and only reading: whatever is
+  // tried on the page (contributions, RSVPs) stays in this browser, apart from the demo's own data.
+  const PREVIEW = !ENDPOINT && /[?&]lista=hoja(&|$)/.test(location.search) ? (W.backend && W.backend.previewUrl) || "" : "";
+  const DEMO_KEY = PREVIEW ? "boda-vista-previa-v1" : "boda-prototipo-v3"; // v3: one RSVP per guest
   const GUEST_KEY = "boda-invitado-v1";
   const RIDES_DEMO_KEY = "boda-coches-demo-v1";
   const MY_RIDES_KEY = "boda-mis-coches-v1"; // { id: secret } of the posts made on this phone
@@ -60,8 +64,10 @@
 
   // ---------- demo mode ----------
 
+  let sheetGifts = null; // the couple's real gifts, once the preview has read them
+
   function catalog() {
-    return W.gifts.items.map((g) => ({ id: g.id, name: g.name, price: g.price, blurb: g.blurb, photo: g.photo || "", url: g.url || "" }));
+    return (sheetGifts || W.gifts.items).map((g) => ({ id: g.id, name: g.name, price: g.price, blurb: g.blurb, photo: g.photo || "", url: g.url || "" }));
   }
 
   function loadDemo() {
@@ -71,7 +77,8 @@
     } catch (e) {
       // Blocked or corrupt storage: start again from the seed.
     }
-    return JSON.parse(JSON.stringify(W.demo.seed));
+    // The invented contributions belong to the invented gifts: the preview starts without them.
+    return PREVIEW ? { rsvps: [], entries: [] } : JSON.parse(JSON.stringify(W.demo.seed));
   }
 
   function saveDemo(data) {
@@ -178,25 +185,37 @@
 
   // ---------- real backend ----------
 
-  function remote(action, body) {
+  function remote(action, body, url = ENDPOINT) {
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     const timer = controller && setTimeout(() => controller.abort(), TIMEOUT);
     // A plain-text body keeps this a "simple" request: Apps Script cannot answer a CORS preflight.
     const request = action === "regalos" || action === "descuentos" || action === "coches"
-      ? fetch(`${ENDPOINT}?action=${action}`, { signal: controller && controller.signal })
-      : fetch(ENDPOINT, { method: "POST", body: JSON.stringify(Object.assign({ action }, body)), signal: controller && controller.signal });
+      ? fetch(`${url}?action=${action}`, { signal: controller && controller.signal })
+      : fetch(url, { method: "POST", body: JSON.stringify(Object.assign({ action }, body)), signal: controller && controller.signal });
     return request
       .then((res) => res.json())
       .catch(() => ({ ok: false, reason: "network" }))
       .finally(() => clearTimeout(timer));
   }
 
-  const send = ENDPOINT ? remote : demo;
+  // The preview reads the two lists the couple write; everything else is the demo.
+  function preview(action, body) {
+    if (action === "descuentos") return remote(action, body, PREVIEW);
+    if (action !== "regalos") return demo(action, body);
+    return remote(action, body, PREVIEW).then((data) => {
+      if (!data.ok) return data;
+      sheetGifts = data.items;
+      return demo(action, body);
+    });
+  }
+
+  const send = ENDPOINT ? remote : PREVIEW ? preview : demo;
 
   // ---------- what the pages use ----------
 
   window.Api = {
     mode: ENDPOINT ? "remote" : "demo",
+    preview: !!PREVIEW,
     guest,
     giftList: () => send("regalos", {}),
     discounts: () => send("descuentos", {}),

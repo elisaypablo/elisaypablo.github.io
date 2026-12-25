@@ -1355,6 +1355,9 @@
   }
 
   function giftList() {
+    if (window.Api.preview) {
+      document.querySelector(".proto-bar").textContent = "Vista previa: los regalos y los descuentos salen de vuestra hoja. Lo que probéis aquí no se guarda en ella.";
+    }
     UI.bind(main);
     UI.paintGifts();
     UI.paintDiscounts();

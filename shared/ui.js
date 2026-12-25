@@ -106,7 +106,8 @@
         return;
       }
       giftData = data;
-      grid.innerHTML = data.items.map((g) => giftCard(g, data.status[g.id])).join("");
+      grid.innerHTML = data.items.map((g) => giftCard(g, data.status[g.id])).join("") ||
+        `<li class="note center">Todavía no hay regalos en la lista.</li>`;
     });
   }
 
@@ -127,11 +128,11 @@
         <p class="price">Unos ${U.euros(g.price)}</p>
         <div class="progress" aria-hidden="true"><span style="width: ${width.toFixed(1)}%"></span></div>
         <p class="note">${progress}</p>
+        ${g.url ? `<p class="note">${external(g.url, "Ver dónde comprarlo")}</p>` : ""}
         ${stamp ? "" : `<div class="gift-actions">
           <button type="button" class="btn small" data-action="pledge">Aportar</button>
           ${s.pledged ? "" : `<button type="button" class="link" data-action="buy">Lo compro yo</button>`}
         </div>`}
-        ${g.url ? `<p class="note">${external(g.url, "Ver dónde comprarlo")}</p>` : ""}
       </div>
     </li>`;
   }

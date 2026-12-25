@@ -1838,6 +1838,11 @@ p {
   list-style: none;
 }
 
+/* "Loading", "empty" and "could not load" speak for the whole list, not for its first column. */
+.gift-grid > .note {
+  grid-column: 1 / -1;
+}
+
 .gift {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);

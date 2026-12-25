@@ -301,7 +301,12 @@ window.WEDDING = {
   },
 
   // Empty: the web runs in demo mode. The real one gets the Apps Script URL (docs/hoja-de-google.md).
-  backend: { url: "" },
+  // previewUrl is the same script, used only by the couple's preview (?lista=hoja, see api.js): it
+  // reads their gifts and discounts and never writes.
+  backend: {
+    url: "",
+    previewUrl: "https://script.google.com/macros/s/AKfycbzf2-FQYx2ho7RZ630StMLUjuQ69MFDHq8MF41WpFDVOqvJtXEt0Yy9b38dv9fj-Opr/exec",
+  },
 
   // Demo mode only. Invented data so the list never looks empty; "Reiniciar la demo" comes back to it.
   demo: {
