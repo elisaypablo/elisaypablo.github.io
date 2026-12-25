@@ -1,20 +1,17 @@
 // Everything that needs a server: the gift list, contributions, RSVPs and the car-share board.
-// With WEDDING.backend.url empty it runs in demo mode: same rules (rules.js), but stored in this
-// browser only. With the Apps Script URL it talks to the wedding's Google sheet instead.
+// On the published web (WEDDING.backend.host) it talks to the wedding's Google sheet. Anywhere else it
+// runs in demo mode: same rules (rules.js), but stored in this browser only.
 // Both modes answer the same way, so the pages never need to know which one is running.
 (function () {
   "use strict";
 
   const W = window.WEDDING;
-  const ENDPOINT = (W.backend && W.backend.url) || "";
-  // The couple's look at their own list while the web is still a demo: opened with ?lista=hoja, the
-  // gifts and the hotel discounts come from the sheet. Only those two, and only reading: whatever is
-  // tried on the page (contributions, RSVPs) stays in this browser, apart from the demo's own data.
-  const PREVIEW = !ENDPOINT && /[?&]lista=hoja(&|$)/.test(location.search) ? (W.backend && W.backend.previewUrl) || "" : "";
-  const DEMO_KEY = PREVIEW ? "boda-vista-previa-v1" : "boda-prototipo-v3"; // v3: one RSVP per guest
+  const ENDPOINT = W.backend && location.hostname === W.backend.host ? W.backend.url || "" : "";
+  const DEMO_KEY = "boda-prototipo-v3"; // v3: one RSVP per guest
   const GUEST_KEY = "boda-invitado-v1";
   const RIDES_DEMO_KEY = "boda-coches-demo-v1";
   const MY_RIDES_KEY = "boda-mis-coches-v1"; // { id: secret } of the posts made on this phone
+  const PHASE_KEY = "boda-fase-v1"; // "pruebas" or "real": when what this phone remembers is from
   const TIMEOUT = 20000; // the Apps Script can take a few seconds to wake up
 
   // ---------- this guest, remembered on their phone ----------
@@ -64,10 +61,8 @@
 
   // ---------- demo mode ----------
 
-  let sheetGifts = null; // the couple's real gifts, once the preview has read them
-
   function catalog() {
-    return (sheetGifts || W.gifts.items).map((g) => ({ id: g.id, name: g.name, price: g.price, blurb: g.blurb, photo: g.photo || "", url: g.url || "" }));
+    return W.gifts.items.map((g) => ({ id: g.id, name: g.name, price: g.price, blurb: g.blurb, photo: g.photo || "", url: g.url || "" }));
   }
 
   function loadDemo() {
@@ -77,8 +72,7 @@
     } catch (e) {
       // Blocked or corrupt storage: start again from the seed.
     }
-    // The invented contributions belong to the invented gifts: the preview starts without them.
-    return PREVIEW ? { rsvps: [], entries: [] } : JSON.parse(JSON.stringify(W.demo.seed));
+    return JSON.parse(JSON.stringify(W.demo.seed));
   }
 
   function saveDemo(data) {
@@ -185,37 +179,49 @@
 
   // ---------- real backend ----------
 
-  function remote(action, body, url = ENDPOINT) {
+  let phase = null; // what the sheet last said: "pruebas" while trying the web out, "real" once open
+
+  // A phone used during the trial (or the old demo) still remembers its made-up guest, the account
+  // number it was given and its car-share posts. When the web opens, none of that is true any more.
+  function settle(data) {
+    if (!data.mode) return data;
+    phase = data.mode;
+    try {
+      if (localStorage.getItem(PHASE_KEY) !== phase) {
+        const had = localStorage.getItem(GUEST_KEY);
+        localStorage.removeItem(GUEST_KEY);
+        localStorage.removeItem(MY_RIDES_KEY);
+        localStorage.setItem(PHASE_KEY, phase);
+        if (had && window.Api.onForget) window.Api.onForget(); // the page already shows that guest
+      }
+    } catch (e) {
+      // Private mode: nothing is remembered between visits anyway.
+    }
+    return data;
+  }
+
+  function remote(action, body) {
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     const timer = controller && setTimeout(() => controller.abort(), TIMEOUT);
     // A plain-text body keeps this a "simple" request: Apps Script cannot answer a CORS preflight.
     const request = action === "regalos" || action === "descuentos" || action === "coches"
-      ? fetch(`${url}?action=${action}`, { signal: controller && controller.signal })
-      : fetch(url, { method: "POST", body: JSON.stringify(Object.assign({ action }, body)), signal: controller && controller.signal });
+      ? fetch(`${ENDPOINT}?action=${action}`, { signal: controller && controller.signal })
+      : fetch(ENDPOINT, { method: "POST", body: JSON.stringify(Object.assign({ action }, body)), signal: controller && controller.signal });
     return request
       .then((res) => res.json())
+      .then(settle)
       .catch(() => ({ ok: false, reason: "network" }))
       .finally(() => clearTimeout(timer));
   }
 
-  // The preview reads the two lists the couple write; everything else is the demo.
-  function preview(action, body) {
-    if (action === "descuentos") return remote(action, body, PREVIEW);
-    if (action !== "regalos") return demo(action, body);
-    return remote(action, body, PREVIEW).then((data) => {
-      if (!data.ok) return data;
-      sheetGifts = data.items;
-      return demo(action, body);
-    });
-  }
-
-  const send = ENDPOINT ? remote : PREVIEW ? preview : demo;
+  const send = ENDPOINT ? remote : demo;
 
   // ---------- what the pages use ----------
 
   window.Api = {
     mode: ENDPOINT ? "remote" : "demo",
-    preview: !!PREVIEW,
+    phase: () => phase,
+    onForget: null, // set by the page, to repaint without the guest it no longer knows
     guest,
     giftList: () => send("regalos", {}),
     discounts: () => send("descuentos", {}),

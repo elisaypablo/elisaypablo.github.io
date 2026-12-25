@@ -812,7 +812,7 @@
     document.getElementById("confirmar").innerHTML = rsvp();
     document.getElementById("preguntas").innerHTML = faq();
     document.getElementById("cierre").innerHTML = closing();
-    document.title = `${coupleText} · Prototipo B`;
+    document.title = window.Api.mode === "remote" ? coupleText : `${coupleText} · Prototipo B`;
     drawMonograms();
   }
 
@@ -1355,11 +1355,16 @@
   }
 
   function giftList() {
-    if (window.Api.preview) {
-      document.querySelector(".proto-bar").textContent = "Vista previa: los regalos y los descuentos salen de vuestra hoja. Lo que probéis aquí no se guarda en ella.";
-    }
     UI.bind(main);
-    UI.paintGifts();
+    // On the published web the bar at the top only stays while the sheet says it is a trial. Hidden
+    // until it answers: once the web is open, no guest should read that it does not count.
+    const bar = document.querySelector(".proto-bar");
+    bar.hidden = window.Api.mode === "remote";
+    UI.paintGifts().then(() => {
+      if (window.Api.phase() !== "pruebas") return;
+      bar.textContent = "Web en pruebas: tocadlo todo, que nada de lo que pongáis cuenta todavía.";
+      bar.hidden = false;
+    });
     UI.paintDiscounts();
     const ledger = document.getElementById("ledger-box");
     if (ledger) ledger.addEventListener("toggle", () => { if (ledger.open) UI.paintLedger(); });

@@ -29,6 +29,7 @@
 
   function setup(options) {
     opts = Object.assign({}, opts, options);
+    A.onForget = () => guestChanged(null);
   }
 
   function pending(text) {

@@ -300,12 +300,13 @@ window.WEDDING = {
     ],
   },
 
-  // Empty: the web runs in demo mode. The real one gets the Apps Script URL (docs/hoja-de-google.md).
-  // previewUrl is the same script, used only by the couple's preview (?lista=hoja, see api.js): it
-  // reads their gifts and discounts and never writes.
+  // The Apps Script behind the wedding's sheet (docs/hoja-de-google.md). Used only on the published
+  // web: anywhere else (this repository, the tests, a file opened by hand) the web is a demo that
+  // keeps everything in the browser. Whether guests' answers count yet is decided in the sheet
+  // ("modo" in the Config tab), not here.
   backend: {
-    url: "",
-    previewUrl: "https://script.google.com/macros/s/AKfycbzf2-FQYx2ho7RZ630StMLUjuQ69MFDHq8MF41WpFDVOqvJtXEt0Yy9b38dv9fj-Opr/exec",
+    url: "https://script.google.com/macros/s/AKfycbzf2-FQYx2ho7RZ630StMLUjuQ69MFDHq8MF41WpFDVOqvJtXEt0Yy9b38dv9fj-Opr/exec",
+    host: "elisaypablo.github.io",
   },
 
   // Demo mode only. Invented data so the list never looks empty; "Reiniciar la demo" comes back to it.
